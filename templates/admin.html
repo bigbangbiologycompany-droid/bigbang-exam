@@ -273,7 +273,6 @@
       font-weight: 600;
     }
 
-    /* بخش ۴: بارگذاری فایل‌های آزمون (بدون متن‌های بنفش) */
     .files-card {
       background: #ffffff;
       border: 1px solid #e5e7eb;
@@ -283,20 +282,9 @@
       box-shadow: var(--shadow);
       scroll-margin-top: 20px;
     }
-    .files-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding-bottom: 14px;
-      margin-bottom: 16px;
-      border-bottom: 1px solid #eef0f4;
-    }
+    .files-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 14px; margin-bottom: 16px; border-bottom: 1px solid #eef0f4; }
     .files-title { margin: 0; font-size: 1.08rem; font-weight: 800; color: #111827; display: flex; align-items: center; gap: 10px; }
-    .files-step {
-      width: 26px; height: 26px; border-radius: 8px; display: inline-grid; place-items: center;
-      font-size: 0.82rem; font-weight: 800; background: #f3f4f6; color: #111827; border: 1px solid #d1d5db;
-    }
+    .files-step { width: 26px; height: 26px; border-radius: 8px; display: inline-grid; place-items: center; font-size: 0.82rem; font-weight: 800; background: #f3f4f6; color: #111827; border: 1px solid #d1d5db; }
     .files-notes { list-style: none; margin: 0 0 20px; padding: 0; display: flex; flex-direction: column; gap: 8px; font-size: 0.88rem; line-height: 1.7; color: #1f2937; }
     .files-notes li { display: flex; align-items: flex-start; gap: 8px; }
     .files-check { color: #374151; font-weight: 800; flex-shrink: 0; margin-top: 1px; }
@@ -313,7 +301,6 @@
     .files-add-btn { background: #111827; color: #ffffff; border: none; border-radius: 10px; padding: 10px 22px; font-family: inherit; font-size: 0.9rem; font-weight: 700; cursor: pointer; }
     .files-form-panel { border: 1px solid #e5e7eb; background: #fafafa; border-radius: 14px; padding: 16px; margin-top: 10px; }
 
-    /* بخش ۶: دعوت به آزمون */
     .invite-card { background: #ffffff; border: 1px solid #e5e7eb; border-radius: 22px; padding: 24px; margin-bottom: 18px; box-shadow: var(--shadow); scroll-margin-top: 20px; }
     .invite-top-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
     .invite-title { margin: 0; font-size: 1.15rem; font-weight: 800; color: #111827; }
@@ -336,45 +323,25 @@
     .invite-delete-btn { background: #ef4444; color: #fff; border: none; border-radius: 10px; padding: 11px 22px; font-family: inherit; font-weight: 700; cursor: pointer; }
     .invite-save-btn { background: #7e22ce; color: #fff; border: none; border-radius: 10px; padding: 11px 26px; font-family: inherit; font-weight: 700; cursor: pointer; }
 
-    .key-toolbar {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 12px 14px; border-radius: 14px; background: var(--surface-soft); border: 1px solid var(--border); margin-bottom: 12px;
-    }
-
-    .key-matrix {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 10px;
-      max-height: 330px; overflow: auto; padding: 12px; border-radius: 16px;
-      border: 1px solid var(--border); background: var(--surface-soft); margin-bottom: 12px;
-    }
-
+    .key-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; border-radius: 14px; background: var(--surface-soft); border: 1px solid var(--border); margin-bottom: 12px; }
+    .key-matrix { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 10px; max-height: 330px; overflow: auto; padding: 12px; border-radius: 16px; border: 1px solid var(--border); background: var(--surface-soft); margin-bottom: 12px; }
     .q-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 8px 10px; border-radius: 12px; background: #fff; border: 1px solid var(--border); }
     .q-num { font-size: 0.82rem; font-weight: 800; color: #2e1065; min-width: 34px; }
     .opts { display: flex; gap: 4px; }
-
-    .opt-btn {
-      width: 26px; height: 26px; border-radius: 8px; border: 1px solid #d5cff5;
-      background: var(--surface-soft); color: var(--ink); font-family: inherit; font-size: 0.8rem; font-weight: 700; cursor: pointer;
-    }
-
+    .opt-btn { width: 26px; height: 26px; border-radius: 8px; border: 1px solid #d5cff5; background: var(--surface-soft); color: var(--ink); font-family: inherit; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
     .opt-btn.active { color: #fff; border-color: var(--primary); background: linear-gradient(135deg, var(--primary), var(--primary-2)); }
 
-    .submit-bar {
-      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
-      padding: 14px 18px; border-radius: 18px; background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow); margin-bottom: 20px;
-    }
+    .submit-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 14px 18px; border-radius: 18px; background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow); margin-bottom: 20px; }
 
     .alert-error { padding: 12px 14px; border-radius: 12px; background: #fef2f2; border: 1px solid #fecaca; color: var(--danger); font-weight: 700; margin-bottom: 14px; }
+    .alert-info { padding: 12px 14px; border-radius: 12px; background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; font-weight: 700; margin-bottom: 14px; }
     .login-box { max-width: 420px; margin: 48px auto; }
 
     table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
     th, td { padding: 12px 10px; border-bottom: 1px solid var(--border); text-align: right; }
     th { color: var(--muted); font-weight: 700; background: var(--surface-soft); }
 
-    .students-list {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px;
-      max-height: 260px; overflow: auto; padding: 10px; border-radius: 14px;
-      border: 1px solid var(--border); background: var(--surface-soft); margin-bottom: 12px;
-    }
+    .students-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px; max-height: 260px; overflow: auto; padding: 10px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface-soft); margin-bottom: 12px; }
   </style>
 </head>
 <body>
@@ -430,6 +397,10 @@
         </div>
       </div>
 
+      {% if invite_flash %}
+        <div class="alert-info">{{ invite_flash }}</div>
+      {% endif %}
+
       <nav class="stepper" aria-label="بخش‌های ساخت آزمون">
         <a class="step-chip" href="#box-title">۱. عنوان آزمون</a>
         <a class="step-chip" href="#box-settings">۲. تنظیمات آزمون</a>
@@ -439,7 +410,6 @@
         <a class="step-chip" href="#box-invite">۶. دعوت به آزمون</a>
       </nav>
 
-      <!-- فرم ۱: ایجاد آزمون -->
       <form method="post" enctype="multipart/form-data">
         <input type="hidden" name="action" value="create_exam">
         <input type="hidden" name="price" value="0">
@@ -460,7 +430,6 @@
             <h2 class="card-title"><span class="step-num">۲</span>تنظیمات آزمون</h2>
             <span class="card-tag">زمان‌بندی و نمره</span>
           </div>
-
           <div class="q24-list">
             <div class="q24-item" style="cursor:default;">
               <label style="display:flex;align-items:center;gap:10px;margin:0;cursor:pointer;">
@@ -470,7 +439,6 @@
               <span class="q24-inline-label">ضریب درستی نسبت به نادرستی:</span>
               <input type="number" name="neg_ratio" value="3" min="1" class="q24-small-input">
             </div>
-
             <label class="q24-item"><input type="checkbox" name="registered_only" checked><span>آزمون برای فروش یا ثبت نام کاربران میباشد</span></label>
             <label class="q24-item"><input type="checkbox" name="same_grade_only"><span>آزمون فقط به دانش آموزان همین پایه نمایش داده شود</span></label>
             <label class="q24-item"><input type="checkbox" name="absent_access" checked><span>بعد از اتمام مهلت شرکت در آزمون افراد غایب می توانند به سوالات و پاسخنامه دسترسی داشته باشند</span></label>
@@ -478,7 +446,6 @@
             <label class="q24-item"><input type="checkbox" name="show_answer_after" checked><span>کاربر پس از آزمون میتواند سوالات و پاسخنامه رو مشاهده کند</span></label>
             <label class="q24-item"><input type="checkbox" name="in_person_exam"><span>آزمون بصورت حضوری هم برگزار می شود</span></label>
           </div>
-
           <div class="q24-divider">
             <h3 class="q24-sub-title">تنظیمات برگزاری</h3>
             <div class="grid-3">
@@ -489,14 +456,8 @@
                   <option value="online">آنلاین</option>
                 </select>
               </div>
-              <div class="field">
-                <label for="startAt">تاریخ و ساعت آغاز آزمون</label>
-                <input id="startAt" type="text" name="start_at" placeholder="1405/10/11 00:00">
-              </div>
-              <div class="field">
-                <label for="endAt">تاریخ و ساعت پایان آزمون</label>
-                <input id="endAt" type="text" name="end_at" placeholder="1405/10/11 00:00">
-              </div>
+              <div class="field"><label for="startAt">تاریخ و ساعت آغاز آزمون</label><input id="startAt" type="text" name="start_at" placeholder="1405/10/11 00:00"></div>
+              <div class="field"><label for="endAt">تاریخ و ساعت پایان آزمون</label><input id="endAt" type="text" name="end_at" placeholder="1405/10/11 00:00"></div>
             </div>
           </div>
         </section>
@@ -506,7 +467,6 @@
             <h2 class="card-title"><span class="step-num">۳</span>تنظیمات کارنامه</h2>
             <span class="card-tag">تراز و رتبه</span>
           </div>
-
           <div class="field" style="margin-bottom: 12px;">
             <label>نوع دسترسی به کارنامه</label>
             <div class="radio-row">
@@ -514,7 +474,6 @@
               <label class="q24-item"><input type="radio" name="report_access_mode" value="scheduled" checked><span>بر اساس تاریخ و زمان تعیین شده</span></label>
             </div>
           </div>
-
           <div class="grid-2" style="margin-bottom: 12px;">
             <div class="field">
               <label for="answerReleaseAt">تاریخ و ساعت دسترسی به کارنامه / پاسخنامه</label>
@@ -522,7 +481,6 @@
               <span class="helper-blue">پس از پایان آزمون به مدیریت آزمون مراجعه کرده و صدور کارنامه را بزنید یا درخواست خودکار ثبت کنید.</span>
             </div>
           </div>
-
           <div class="q24-list">
             <label class="q24-item"><input type="checkbox" name="show_participants_count" checked><span>نمایش تعداد شرکت کنندگان در کارنامه</span></label>
             <label class="q24-item"><input type="checkbox" name="show_total_score" checked><span>نمایش نمره کل در کارنامه</span></label>
@@ -530,7 +488,6 @@
             <label class="q24-item"><input type="checkbox" name="show_highest_taraaz" checked><span>نمایش تراز و بالاترین تراز در کارنامه</span></label>
             <label class="q24-item"><input type="checkbox" name="show_top_ranks" checked><span>نمایش رتبه های برتر کلاس و آزمون</span></label>
           </div>
-
           <div class="q24-divider">
             <div class="grid-3">
               <div class="field">
@@ -548,7 +505,6 @@
           <div class="files-head">
             <h2 class="files-title"><span class="files-step">۴</span><span>بارگذاری فایل‌های آزمون</span></h2>
           </div>
-
           <ul class="files-notes">
             <li><span class="files-check">✓</span><span>کاربر گرامی، زمان ثبت فایل سوال مدت زمان نمایش هر فایل را اینگونه تعیین کنید: درصورتی که آزمون شما یک فایل سوال دارد زمان نمایش آن برابر با زمان کل آزمون و در حالت چند دفترچه‌ای مجموع زمان همه فایل سوالات باید برابر با زمان آزمون باشد.</span></li>
             <li><span class="files-check">✓</span><span>فایل‌ها با ترتیب ثبت نمایش داده می‌شوند.</span></li>
@@ -556,7 +512,6 @@
             <li><span class="files-check">✓</span><span>در حالت چند دفترچه‌ای در زمان ثبت یا ویرایش هر فایل سوال، رنج سوالات (مقادیر از سوال و تا سوال) را مشخص کنید.</span></li>
             <li><span class="files-check">✓</span><span>فایل‌های آپلود شده <span class="files-limit-red">حداکثر تا یک سال</span> بر روی سرور نگهداری می‌شود. لطفاً در صورت نیاز، از نسخه‌ای از فایل‌ها در سیستم شخصی‌تان نگهداری کنید.</span></li>
           </ul>
-
           <div class="files-table-wrap">
             <table class="files-table" id="examFilesTable">
               <thead>
@@ -571,51 +526,32 @@
                   <td>۱</td><td>سوال</td><td>سوال</td><td>۴۵</td><td>—</td><td>۱</td><td>۴۵</td>
                   <td><span class="files-active-icon">✓</span></td>
                   <td><a href="#box-files" class="files-view-link">مشاهده فایل</a></td>
-                  <td>
-                    <div class="files-row-actions">
-                      <button type="button" class="files-icon-btn" title="ویرایش" onclick="toggleFileForm()">✎</button>
-                      <button type="button" class="files-icon-btn" title="حذف" onclick="removeFileRow(this)">🗑</button>
-                    </div>
-                  </td>
+                  <td><div class="files-row-actions"><button type="button" class="files-icon-btn" title="ویرایش" onclick="toggleFileForm()">✎</button><button type="button" class="files-icon-btn" title="حذف" onclick="removeFileRow(this)">🗑</button></div></td>
                 </tr>
                 <tr data-file-row="2">
                   <td>۲</td><td>پاسخ</td><td>پاسخ</td><td>۰</td><td>۱۴۰۵/۱۰/۰۴ ۸:۰۰</td><td>—</td><td>—</td>
                   <td><span class="files-active-icon">✓</span></td>
                   <td><a href="#box-files" class="files-view-link">مشاهده فایل</a></td>
-                  <td>
-                    <div class="files-row-actions">
-                      <button type="button" class="files-icon-btn" title="ویرایش" onclick="toggleFileForm()">✎</button>
-                      <button type="button" class="files-icon-btn" title="حذف" onclick="removeFileRow(this)">🗑</button>
-                    </div>
-                  </td>
+                  <td><div class="files-row-actions"><button type="button" class="files-icon-btn" title="ویرایش" onclick="toggleFileForm()">✎</button><button type="button" class="files-icon-btn" title="حذف" onclick="removeFileRow(this)">🗑</button></div></td>
                 </tr>
               </tbody>
             </table>
           </div>
-
-          <div class="files-footer-bar">
-            <button type="button" class="files-add-btn" onclick="toggleFileForm()">درج فایل جدید</button>
-          </div>
-
+          <div class="files-footer-bar"><button type="button" class="files-add-btn" onclick="toggleFileForm()">درج فایل جدید</button></div>
           <div id="newFileFormPanel" class="files-form-panel" style="display: none;">
             <div class="grid-3" style="margin-bottom: 12px;">
               <div class="field"><label for="newFileTitle">عنوان فایل</label><input id="newFileTitle" type="text" placeholder="مثلاً: دفترچه سوالات زیست"></div>
-              <div class="field">
-                <label for="newFileType">نوع فایل</label>
-                <select id="newFileType"><option value="سوال">سوال</option><option value="پاسخ">پاسخ</option></select>
-              </div>
+              <div class="field"><label for="newFileType">نوع فایل</label><select id="newFileType"><option value="سوال">سوال</option><option value="پاسخ">پاسخ</option></select></div>
               <div class="field"><label for="newFileDuration">زمان نمایش (دقیقه)</label><input id="newFileDuration" type="number" min="0" value="45"></div>
               <div class="field"><label for="newFileAccessAt">تاریخ دسترسی</label><input id="newFileAccessAt" type="text" placeholder="1405/10/04 08:00"></div>
               <div class="field"><label for="newFileFromQ">از سوال</label><input id="newFileFromQ" type="number" min="1" placeholder="1"></div>
               <div class="field"><label for="newFileToQ">تا سوال</label><input id="newFileToQ" type="number" min="1" placeholder="45"></div>
             </div>
-
             <div class="grid-2" style="margin-bottom: 12px;">
               <div class="field"><label for="questionFile">فایل دفترچه سوالات (ارسال به سرور)</label><input id="questionFile" type="file" name="question_file" accept=".pdf,.zip"></div>
               <div class="field"><label for="answerKeyFile">فایل پاسخنامه تشریحی (ارسال به سرور)</label><input id="answerKeyFile" type="file" name="answer_key_file" accept=".pdf,.zip"></div>
               <div class="field full"><label for="fileDesc">توضیحات فایل‌ها</label><input id="fileDesc" type="text" name="file_description" placeholder="مثلاً: دفترچه سوالات زیست‌شناسی + پاسخنامه تشریحی"></div>
             </div>
-
             <div class="actions">
               <button type="button" class="btn btn-primary" onclick="addFileRowToTable()">افزودن به جدول</button>
               <button type="button" class="btn" onclick="toggleFileForm()">بستن</button>
@@ -629,7 +565,6 @@
             <span class="card-tag" id="keysCountBadge">۰ کلید ثبت‌شده</span>
           </div>
           <p class="card-hint">هم می‌توانید از ماتریس گزینه‌ها استفاده کنید و هم کلیدها را به صورت متنی (<code>1:2, 2:4, 3:1</code>) وارد کنید.</p>
-
           <div class="key-toolbar">
             <div class="actions">
               <label for="qCountInput" style="margin:0;">تعداد سوال:</label>
@@ -639,9 +574,7 @@
             </div>
             <span class="brand-sub">گزینه‌های ۱ تا ۴ (و ۵ در صورت نیاز)</span>
           </div>
-
           <div id="keyMatrix" class="key-matrix"></div>
-
           <div class="field">
             <label for="bulkKeys">متن کلید سوالات (ارسالی به سرور)</label>
             <textarea id="bulkKeys" name="bulk_keys" placeholder="1:2, 2:4, 3:1, 4:3" oninput="syncMatrixFromText()"></textarea>
@@ -654,22 +587,18 @@
         </div>
       </form>
 
-      <!-- فرم ۲: دعوت به آزمون -->
       {% if exams %}
       <section id="box-invite" class="invite-card">
         <div class="invite-top-head">
           <button type="button" class="invite-help-btn" title="راهنما" onclick="alert('می‌توانید از طریق فایل CSV/اکسل، انتخاب کلاس، انتخاب پایه یا جستجوی دانش‌آموز مدعوین را ثبت کنید.')">?</button>
           <h2 class="invite-title">دعوت به آزمون</h2>
         </div>
-
         <ul class="invite-notes">
           <li><span class="invite-check">✓</span><span>درصورتی که مایل هستید این آزمون به لیست آزمون‌های دانش‌آموزان انتخابی شما اضافه شود از طریق یکی از گزینه‌های زیر آن‌ها را به آزمون دعوت کنید</span></li>
           <li><span class="invite-check">✓</span><span><span class="invite-warn">برای جلوگیری از هرگونه اختلال در برگزاری آزمون، لازم است به تعداد مدعوین، اعتبار برگزاری داشته باشید.</span></span></li>
         </ul>
-
         <form method="post" enctype="multipart/form-data">
           <input type="hidden" name="action" value="invite_students">
-
           <div class="field" style="margin-bottom: 14px;">
             <label for="inviteExam">انتخاب آزمون ({{ enrolled_map.get(selected_invite_exam_id, [])|length }} دعوت‌شده)</label>
             <select id="inviteExam" name="exam_id" onchange="location.href='?invite_exam_id=' + this.value">
@@ -678,9 +607,7 @@
               {% endfor %}
             </select>
           </div>
-
           {% set current_invited = enrolled_map.get(selected_invite_exam_id, []) %}
-
           <div class="invite-row">
             <div class="invite-excel-box">
               <label class="invite-upload-btn" for="inviteFileInput"><span>بارگذاری مدعوین</span></label>
@@ -689,47 +616,26 @@
             </div>
             <label class="invite-radio-label"><span>بارگذاری فایل اکسل</span><input type="radio" name="invite_mode" value="excel" checked onchange="toggleInviteMode()"></label>
           </div>
-
           <div class="invite-row">
             <div class="invite-select-group">
               <button type="button" class="invite-pick-btn" onclick="applyClassInvite()">✓ انتخاب</button>
-              <select id="inviteClassSelect">
-                <option value="">انتخاب کلاس</option>
-                <option value="زیست پایه دهم">زیست پایه دهم</option>
-                <option value="زیست پایه یازدهم">زیست پایه یازدهم</option>
-                <option value="زیست جامع کنکور">زیست جامع کنکور</option>
-              </select>
-              <select id="inviteSchoolSelect">
-                <option value="">انتخاب مدرسه</option>
-                <option value="بیگ بنگ زیست">بیگ بنگ زیست</option>
-              </select>
+              <select id="inviteClassSelect"><option value="">انتخاب کلاس</option><option value="زیست پایه دهم">زیست پایه دهم</option><option value="زیست پایه یازدهم">زیست پایه یازدهم</option><option value="زیست جامع کنکور">زیست جامع کنکور</option></select>
+              <select id="inviteSchoolSelect"><option value="">انتخاب مدرسه</option><option value="بیگ بنگ زیست">بیگ بنگ زیست</option></select>
             </div>
             <label class="invite-radio-label"><span>انتخاب کلاس</span><input type="radio" name="invite_mode" value="class" onchange="toggleInviteMode()"></label>
           </div>
-
           <div class="invite-row">
             <div class="invite-select-group">
               <button type="button" class="invite-pick-btn" onclick="applyGradeInvite()">✓ انتخاب</button>
-              <select id="inviteGradeClassSelect">
-                <option value="">کلاس</option>
-                <option value="الف">الف</option>
-                <option value="ب">ب</option>
-              </select>
-              <select id="inviteGradeSelect">
-                <option value="">انتخاب کنید</option>
-                <option value="دهم">دهم</option>
-                <option value="یازدهم">یازدهم</option>
-                <option value="دوازدهم">دوازدهم</option>
-              </select>
+              <select id="inviteGradeClassSelect"><option value="">کلاس</option><option value="الف">الف</option><option value="ب">ب</option></select>
+              <select id="inviteGradeSelect"><option value="">انتخاب کنید</option><option value="دهم">دهم</option><option value="یازدهم">یازدهم</option><option value="دوازدهم">دوازدهم</option></select>
             </div>
             <label class="invite-radio-label"><span>انتخاب پایه</span><input type="radio" name="invite_mode" value="grade" onchange="toggleInviteMode()"></label>
           </div>
-
           <div class="invite-row">
             <div><input id="inviteStudentSearch" type="text" class="invite-search-input" placeholder="جستجو..." oninput="filterInviteStudents()"></div>
             <label class="invite-radio-label"><span>انتخاب دانش‌آموز</span><input type="radio" name="invite_mode" value="students" onchange="toggleInviteMode()"></label>
           </div>
-
           <div id="inviteStudentsPanel" style="margin-top: 8px;">
             {% if students %}
               <div class="students-list" id="inviteStudentsList">
@@ -746,7 +652,6 @@
               <textarea id="bulkPhones" name="bulk_phones" placeholder="09120000000, 09130000000"></textarea>
             </div>
           </div>
-
           <div class="invite-bottom-actions">
             <button type="submit" name="clear_invited" value="1" class="invite-delete-btn">حذف مدعوین فعلی</button>
             <button type="submit" class="invite-save-btn">ثبت</button>
@@ -755,11 +660,13 @@
       </section>
       {% endif %}
 
-      <!-- فرم ۳: افزودن دانش‌آموز -->
       <section class="card">
         <div class="card-head">
           <h2 class="card-title"><span class="step-num">+</span>افزودن یا بروزرسانی دانش‌آموز</h2>
-          <a class="btn" href="{{ url_for('student_panel') }}" target="_blank" rel="noopener noreferrer">باز کردن پنل دانش‌آموز</a>
+          <div class="actions">
+            <a class="btn" href="{{ url_for('export_students_csv') }}">خروجی CSV</a>
+            <a class="btn" href="{{ url_for('student_panel') }}" target="_blank" rel="noopener noreferrer">باز کردن پنل دانش‌آموز</a>
+          </div>
         </div>
         <form method="post" class="grid-2">
           <input type="hidden" name="action" value="add_student">
@@ -771,7 +678,6 @@
         </form>
       </section>
 
-      <!-- جدول آزمون‌ها -->
       <section class="card">
         <div class="card-head"><h2 class="card-title"><span class="step-num">≡</span>آزمون‌های ثبت‌شده</h2></div>
         {% if exams %}
@@ -814,9 +720,7 @@
         const clean = part.trim();
         if (!clean.includes(":")) return;
         const [q, o] = clean.split(":", 2).map(s => s.trim());
-        if (/^\d+$/.test(q) && /^[1-5]$/.test(o)) {
-          map[parseInt(q, 10)] = parseInt(o, 10);
-        }
+        if (/^\d+$/.test(q) && /^[1-5]$/.test(o)) map[parseInt(q, 10)] = parseInt(o, 10);
       });
       return map;
     }
@@ -838,21 +742,16 @@
       const countInput = document.getElementById("qCountInput");
       const container = document.getElementById("keyMatrix");
       if (!countInput || !container) return;
-
       const count = Math.max(1, Math.min(200, parseInt(countInput.value || "30", 10)));
       container.innerHTML = "";
-
       for (let q = 1; q <= count; q++) {
         const row = document.createElement("div");
         row.className = "q-row";
-
         const label = document.createElement("span");
         label.className = "q-num";
         label.textContent = `سـ ${q}`;
-
         const opts = document.createElement("div");
         opts.className = "opts";
-
         for (let opt = 1; opt <= 4; opt++) {
           const btn = document.createElement("button");
           btn.type = "button";
@@ -866,7 +765,6 @@
           };
           opts.appendChild(btn);
         }
-
         row.appendChild(label);
         row.appendChild(opts);
         container.appendChild(row);
@@ -917,21 +815,14 @@
       const accessAt = (document.getElementById("newFileAccessAt")?.value || "").trim() || "—";
       const fromQ = (document.getElementById("newFileFromQ")?.value || "").trim() || "—";
       const toQ = (document.getElementById("newFileToQ")?.value || "").trim() || "—";
-
       const tbody = document.getElementById("examFilesBody");
       if (!tbody) return;
-
       const tr = document.createElement("tr");
       tr.innerHTML = `
         <td>—</td><td>${title}</td><td>${type}</td><td>${duration}</td><td>${accessAt}</td><td>${fromQ}</td><td>${toQ}</td>
         <td><span class="files-active-icon">✓</span></td>
         <td><a href="#box-files" class="files-view-link">مشاهده فایل</a></td>
-        <td>
-          <div class="files-row-actions">
-            <button type="button" class="files-icon-btn" title="ویرایش" onclick="toggleFileForm()">✎</button>
-            <button type="button" class="files-icon-btn" title="حذف" onclick="removeFileRow(this)">🗑</button>
-          </div>
-        </td>
+        <td><div class="files-row-actions"><button type="button" class="files-icon-btn" title="ویرایش" onclick="toggleFileForm()">✎</button><button type="button" class="files-icon-btn" title="حذف" onclick="removeFileRow(this)">🗑</button></div></td>
       `;
       tbody.appendChild(tr);
       reindexFilesTable();
