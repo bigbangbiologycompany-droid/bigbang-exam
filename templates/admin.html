@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <title>مدیریت آزمون‌ها | بیگ بنگ</title>
+  <style>
+    body { background:#0b0b14; color:#f3f4f6; font-family:sans-serif; padding:24px; }
+    section { background:#151526; border:1px solid #2b2b4a; border-radius:12px; padding:18px; margin-bottom:18px; }
+    .row { display:flex; gap:12px; flex-wrap:wrap; margin-bottom:10px; }
+    input, select, button { padding:8px 10px; border-radius:8px; border:1px solid #35355a; background:#0d0d19; color:#fff; }
+    label.check { display:flex; align-items:center; gap:8px; margin:6px 0; }
+    button.primary { background:#7c3aed; border:none; padding:12px 22px; cursor:pointer; font-weight:bold; }
+    a { color:#a78bfa; text-decoration:none; }
+    #builder { display:none; }
+  </style>
+</head>
+<body>
+  {% if not logged_in %}
+    <section style="max-width:420px;">
+      <h1>ورود ادمین</h1>
+      {% if error %}<p style="color:#f87171;">{{ error }}</p>{% endif %}
+      <form method="post">
+        <input name="phone" placeholder="شماره موبایل" required><br><br>
+        <input name="password" type="password" placeholder="رمز عبور" required><br><br>
+        <button class="primary" type="submit">ورود</button>
+      </form>
+    </section>
+  {% else %}
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:14px;">
+      <h1>مدیریت آزمون‌های بیگ بنگ</h1>
+      <div>
+        <button class="primary" type="button" onclick="toggleBuilder()">ساخت و مدیریت آزمون‌ها</button>
+        <a href="/" style="margin-right:12px;">صفحه آزمون‌ها</a>
+        <a href="/admin?logout=1" style="margin-right:12px; color:#f87171;">خروج</a>
+      </div>
+    </div>
+
+    <div id="builder">
+      <form method="post" enctype="multipart/form-data">
+        <input type="hidden" name="action" value="create_exam">
+
+        <section>
+          <h2>۱. اطلاعات پایه و فایل‌ها</h2>
+          <div class="row">
+            <input name="title" placeholder="عنوان آزمون" required style="flex:2;">
+            <input name="price" type="number" value="0" placeholder="هزینه آزمون (تومان)">
+          </div>
+          <div class="row">
+            <select name="question_mode">
+              <option value="pdf">فایل PDF</option>
+              <option value="zip">فایل ZIP</option>
+            </select>
+            <label>فایل سوال: <input type="file" name="question_file" accept=".pdf,.zip"></label>
+            <label>فایل پاسخنامه: <input type="file" name="answer_key_file" accept=".pdf,.zip"></label>
+          </div>
+        </section>
+
+        <section>
+          <h2>۲. دسترسی و تنظیمات آزمون</h2>
+          <label class="check"><input type="checkbox" name="has_negative" checked> آزمون نمره منفی دارد | ضریب: <input type="number" name="neg_ratio" value="3" style="width:70px;"></label>
+          <label class="check"><input type="checkbox" name="registered_only" checked> فقط برای ثبت‌نام‌کننده‌هاست</label>
+          <label class="check"><input type="checkbox" name="absent_access" checked> بعد از آزمون اونایی که غایبن دسترسی دارن</label>
+          <label class="check"><input type="checkbox" name="show_answer_after" checked> کاربر بعد از آزمون بتونه پاسخنامه رو ببینه</label>
+        </section>
+
+        <section>
+          <h2>۳. زمان‌بندی برگزاری</h2>
+          <div class="row">
+            <label>تاریخ و ساعت شروع: <input name="start_at" placeholder="1405/10/04 08:00"></label>
+            <label>تاریخ و ساعت پایان: <input name="end_at" placeholder="1405/10/04 12:00"></label>
+          </div>
+        </section>
+
+        <section>
+          <h2>۴. کارنامه و تراز</h2>
+          <div class="row">
+            <label>ساعت قرارگیری پاسخنامه: <input name="answer_release_at" placeholder="1405/10/04 13:00"></label>
+            <label>ضریب تراز: <input type="number" name="taraaz_coef" value="1000" style="width:90px;"></label>
+            <label>پایه تراز: <input type="number" name="taraaz_base" value="5000" style="width:90px;"></label>
+          </div>
+          <label class="check"><input type="checkbox" name="show_participants_count" checked> تعداد شرکت‌کننده‌ها در کارنامه</label>
+          <label class="check"><input type="checkbox" name="show_highest_taraaz" checked> بالاترین تراز در کارنامه</label>
+          <label class="check"><input type="checkbox" name="show_rank" checked> رتبه در کارنامه</label>
+        </section>
+
+        <button class="primary" type="submit">ثبت آزمون</button>
+      </form>
+    </div>
+
+    <section>
+      <h2>لیست آزمون‌ها</h2>
+      {% for e in exams %}
+        <div style="border-bottom:1px solid #262642; padding:10px 0; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+          <div>
+            <strong>#{{ e.id }} - {{ e.title }}</strong> ({{ e.price }} تومان | {{ e.start_at or '-' }} تا {{ e.end_at or '-' }})
+            <div style="font-size:13px; color:#a1a1aa;">
+              سوال: {{ 'دارد' if e.question_file else 'ندارد' }} |
+              پاسخنامه: {{ 'دارد' if e.answer_key_file else 'ندارد' }}
+            </div>
+          </div>
+          <div>
+            <a href="/exam/{{ e.id }}">صفحه آزمون</a> |
+            <a href="/admin/exam/{{ e.id }}/edit">ویرایش، فایل‌ها و کلیدزنی</a>
+          </div>
+        </div>
+      {% else %}
+        <p style="color:#a1a1aa;">هنوز آزمونی ساخته نشده است.</p>
+      {% endfor %}
+    </section>
+
+    <section>
+      <h2>افزودن دانش‌آموز به لیست ثابت</h2>
+      <form method="post" class="row">
+        <input type="hidden" name="action" value="add_student">
+        <input name="full_name" placeholder="نام و نام خانوادگی">
+        <input name="phone" placeholder="شماره موبایل (مثلاً 0912...)" required>
+        <input name="grade_track" placeholder="دوازدهم تجربی">
+        <input name="password" type="password" placeholder="رمز عبور ورود به پنل">
+        <button class="primary" type="submit">افزودن</button>
+      </form>
+    </section>
+
+    <section>
+      <h2>دعوت دانش‌آموزان به آزمون</h2>
+      <form method="post">
+        <input type="hidden" name="action" value="invite_students">
+        <div class="row">
+          <label>انتخاب آزمون:
+            <select name="exam_id" onchange="location.href='/admin?invite_exam_id=' + this.value">
+              {% for e in exams %}
+                <option value="{{ e.id }}" {% if e.id == selected_invite_exam_id %}selected{% endif %}>
+                  #{{ e.id }} - {{ e.title }}
+                </option>
+              {% endfor %}
+            </select>
+          </label>
+        </div>
+
+        {% set active_invited = enrolled_map.get(selected_invite_exam_id, set()) %}
+        <div style="max-height:260px; overflow:auto; border:1px solid #2b2b4a; border-radius:8px; padding:10px; margin-bottom:10px;">
+          {% for st in students %}
+            <label class="check">
+              <input type="checkbox" name="invite_phones[]" value="{{ st.phone }}"
+                {% if st.phone in active_invited %}checked{% endif %}>
+              <span>{{ st.full_name or 'بدون نام' }} — {{ st.phone }} {% if st.grade_track %}({{ st.grade_track }}){% endif %}</span>
+              {% if st.phone in active_invited %}
+                <small style="color:#34d399;">[دعوت‌شده]</small>
+              {% endif %}
+            </label>
+          {% else %}
+            <p style="color:#a1a1aa;">هنوز دانش‌آموزی در لیست ثابت ثبت نشده است.</p>
+          {% endfor %}
+        </div>
+
+        <div class="row">
+          <input name="bulk_phones" placeholder="افزودن سریع با شماره (جداشده با کاما یا اینتر)" style="flex:1;">
+          <button class="primary" type="submit">ذخیره لیست دعوت</button>
+        </div>
+      </form>
+    </section>
+  {% endif %}
+
+  <script>
+    function toggleBuilder() {
+      const el = document.getElementById("builder");
+      el.style.display = (el.style.display === "block") ? "none" : "block";
+    }
+  </script>
+</body>
+</html>

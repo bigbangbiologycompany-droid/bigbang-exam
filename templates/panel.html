@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <title>پنل دانش‌آموز | بیگ بنگ</title>
+  <style>
+    body { background:#0b0b14; color:#f3f4f6; font-family:sans-serif; padding:24px; }
+    .top { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:20px; }
+    .tabs { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; }
+    .tab-btn { background:#151526; color:#cbd5e1; border:1px solid #2b2b4a; padding:10px 16px; border-radius:10px; cursor:pointer; font-weight:bold; }
+    .tab-btn.active { background:#7c3aed; color:#fff; border-color:#7c3aed; }
+    .tab-panel { display:none; }
+    .tab-panel.active { display:block; }
+    .card { background:#151526; border:1px solid #2b2b4a; border-radius:12px; padding:16px; margin-bottom:12px; }
+    .row { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; }
+    .actions { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:12px; }
+    .badge { padding:4px 10px; border-radius:999px; background:#23233d; border:1px solid #3a3a66; font-size:13px; }
+    .btn { background:#7c3aed; color:#fff; padding:8px 14px; border-radius:8px; text-decoration:none; border:none; cursor:pointer; font-size:14px; display:inline-block; }
+    .btn.secondary { background:#1e1e36; border:1px solid #3c3c66; color:#ddd6fe; }
+    .report-box { margin-top:12px; padding:12px; border-radius:10px; background:#0d0d19; border:1px solid #272742; display:flex; gap:16px; flex-wrap:wrap; font-size:14px; }
+    a { color:#a78bfa; text-decoration:none; }
+  </style>
+</head>
+<body>
+  <div class="top">
+    <div>
+      <h1 style="margin:0;">پنل {{ student.full_name if student and student.full_name else phone_label }}</h1>
+      <div style="color:#94a3b8; font-size:14px; margin-top:4px;">حساب: {{ student.phone if student else phone_label }}</div>
+    </div>
+    <div>
+      <a href="/">لیست عمومی</a> |
+      <a href="/logout" style="color:#f87171;">خروج</a>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" type="button" onclick="openTab('active', this)">در حال برگزاری و فعال ({{ active_exams|length }})</button>
+    <button class="tab-btn" type="button" onclick="openTab('ended', this)">برگزار شده و کارنامه ({{ ended_exams|length }})</button>
+    <button class="tab-btn" type="button" onclick="openTab('catalog', this)">ثبت‌نام آزمون‌ها ({{ catalog_exams|length }})</button>
+  </div>
+
+  <div id="tab-active" class="tab-panel active">
+    {% for item in active_exams %}
+      {% set e = item.exam %}
+      <div class="card">
+        <div class="row">
+          <div>
+            <h3 style="margin:0 0 6px 0;">{{ e.title }}</h3>
+            <div style="color:#cbd5e1; font-size:14px;">
+              شروع: {{ e.start_at or '-' }} | پایان: {{ e.end_at or '-' }} | نمره منفی: {{ 'دارد (ضریب ' ~ e.neg_ratio ~ ')' if e.has_negative else 'ندارد' }}
+            </div>
+          </div>
+          <span class="badge">{{ 'ارسال‌شده' if item.submitted else ('پیش از شروع' if item.phase == 'upcoming' else 'در حال برگزاری') }}</span>
+        </div>
+
+        <div class="actions">
+          <a class="btn" href="/exam/{{ e.id }}">ورود به پاسخ‌برگ</a>
+          {% if item.can_download_q %}
+            <a class="btn secondary" href="/uploads/{{ e.id }}/{{ e.question_file }}" target="_blank">دانلود سوالات</a>
+          {% endif %}
+          {% if item.can_download_a %}
+            <a class="btn secondary" href="/uploads/{{ e.id }}/{{ e.answer_key_file }}" target="_blank">دانلود پاسخنامه</a>
+          {% endif %}
+        </div>
+      </div>
+    {% else %}
+      <div class="card">آزمون فعالی برای شما باز نیست.</div>
+    {% endfor %}
+  </div>
+
+  <div id="tab-ended" class="tab-panel">
+    {% for item in ended_exams %}
+      {% set e = item.exam %}
+      <div class="card">
+        <div class="row">
+          <div>
+            <h3 style="margin:0 0 6px 0;">{{ e.title }}</h3>
+            <div style="color:#cbd5e1; font-size:14px;">پایان: {{ e.end_at or '-' }}</div>
+          </div>
+          <span class="badge">{{ 'غایب' if item.is_absent else ('شرکت‌کرده' if item.submitted else 'پایان‌یافته') }}</span>
+        </div>
+
+        <div class="actions">
+          <a class="btn secondary" href="/exam/{{ e.id }}">مشاهده صفحه آزمون</a>
+          {% if item.can_download_q %}
+            <a class="btn secondary" href="/uploads/{{ e.id }}/{{ e.question_file }}" target="_blank">دانلود سوالات</a>
+          {% endif %}
+          {% if item.can_download_a %}
+            <a class="btn secondary" href="/uploads/{{ e.id }}/{{ e.answer_key_file }}" target="_blank">دانلود پاسخنامه</a>
+          {% elif e.show_answer_after and e.answer_release_at %}
+            <span style="color:#94a3b8; font-size:13px;">پاسخنامه: {{ e.answer_release_at }}</span>
+          {% endif %}
+        </div>
+
+        {% if item.taraaz is not none %}
+          <div class="report-box">
+            <span>تراز: <strong>{{ item.taraaz }}</strong></span>
+            {% if e.show_rank and item.rank %}<span>رتبه: <strong>{{ item.rank }}</strong></span>{% endif %}
+            {% if e.show_participants_count %}<span>شرکت‌کننده: <strong>{{ item.participants_count }}</strong></span>{% endif %}
+            {% if e.show_highest_taraaz and item.highest_taraaz is not none %}<span>بالاترین تراز: <strong>{{ item.highest_taraaz }}</strong></span>{% endif %}
+            {% if item.score is not none %}<span>نمره خام/تصحیحی: <strong>{{ item.score }}</strong></span>{% endif %}
+          </div>
+        {% elif item.is_absent %}
+          <div class="report-box" style="color:#fbbf24;">شما در این آزمون غایب بوده‌اید؛ در صورت فعال بودن دسترسی غایبین، فایل سوالات در دسترس است.</div>
+        {% endif %}
+      </div>
+    {% else %}
+      <div class="card">هنوز آزمون برگزارشده‌ای ثبت نشده است.</div>
+    {% endfor %}
+  </div>
+
+  <div id="tab-catalog" class="tab-panel">
+    {% for item in catalog_exams %}
+      {% set e = item.exam %}
+      <div class="card">
+        <div class="row">
+          <div>
+            <h3 style="margin:0 0 6px 0;">{{ e.title }}</h3>
+            <div style="color:#cbd5e1; font-size:14px;">
+              هزینه: {{ e.price }} تومان | شروع: {{ e.start_at or '-' }} | پایان: {{ e.end_at or '-' }}
+            </div>
+          </div>
+          <span class="badge">{{ 'دعوتی/تایید ادمین' if e.registered_only else 'ثبت‌نام آزاد' }}</span>
+        </div>
+
+        <div class="actions">
+          {% if not e.registered_only or e.price == 0 %}
+            <form method="post" action="/panel/enroll/{{ e.id }}" style="margin:0;">
+              <button class="btn" type="submit">ثبت‌نام در آزمون</button>
+            </form>
+          {% else %}
+            <span style="color:#94a3b8; font-size:13px;">برای فعال شدن این آزمون پولی، از طریق ادمین/پرداخت دعوت شوید.</span>
+          {% endif %}
+        </div>
+      </div>
+    {% else %}
+      <div class="card">در همهٔ آزمون‌های موجود ثبت‌نام شده‌اید.</div>
+    {% endfor %}
+  </div>
+
+  <script>
+    function openTab(name, btn) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + name).classList.add('active');
+      btn.classList.add('active');
+    }
+  </script>
+</body>
+</html>

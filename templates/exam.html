@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <title>{{ exam.title }} | بیگ بنگ</title>
+  <style>
+    body { background:#0b0b14; color:#f3f4f6; font-family:sans-serif; padding:24px; }
+    .box { background:#151526; border:1px solid #2b2b4a; border-radius:12px; padding:18px; max-width:860px; margin-bottom:16px; }
+    .meta { display:flex; gap:14px; flex-wrap:wrap; color:#cbd5e1; font-size:14px; margin-bottom:12px; }
+    .badge { padding:4px 10px; border-radius:999px; background:#23233d; border:1px solid #3a3a66; font-size:13px; }
+    input, textarea, button { width:100%; margin-top:8px; padding:10px; border-radius:8px; border:1px solid #333; background:#0e0e1a; color:#fff; box-sizing:border-box; }
+    button.primary { background:#7c3aed; border:none; cursor:pointer; font-weight:bold; }
+    .sheet { display:grid; grid-template-columns:repeat(auto-fill, minmax(170px, 1fr)); gap:8px; margin:12px 0; }
+    .q-item { background:#0e0e1a; border:1px solid #2a2a44; border-radius:8px; padding:8px; display:flex; justify-content:space-between; align-items:center; }
+    .opts { display:flex; gap:6px; }
+    .opts label { display:flex; align-items:center; gap:2px; font-size:13px; cursor:pointer; }
+    .opts input { width:auto; margin:0; }
+    .stats-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(160px, 1fr)); gap:10px; margin-top:10px; }
+    .stat-card { background:#0e0e1a; border:1px solid #2b2b4a; border-radius:10px; padding:12px; }
+    a { color:#a78bfa; text-decoration:none; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <a href="/panel">← بازگشت به پنل من</a> | <a href="/">لیست آزمون‌ها</a>
+    <h1 style="margin-top:10px;">{{ exam.title }}</h1>
+
+    <div class="meta">
+      <span class="badge">هزینه: {{ exam.price }} تومان</span>
+      <span class="badge">شروع: {{ exam.start_at or '-' }}</span>
+      <span class="badge">پایان: {{ exam.end_at or '-' }}</span>
+      <span class="badge">نمره منفی: {{ 'دارد (ضریب ' ~ exam.neg_ratio ~ ')' if exam.has_negative else 'ندارد' }}</span>
+      <span class="badge">وضعیت: {{ 'پایان‌یافته' if is_ended else 'در حال برگزاری / فعال' }}</span>
+    </div>
+
+    {% if message %}<p style="color:#34d399; font-weight:bold;">{{ message }}</p>{% endif %}
+    {% if error %}<p style="color:#f87171; font-weight:bold;">{{ error }}</p>{% endif %}
+
+    {% if can_view_questions and exam.question_file %}
+      <p>
+        <a href="/uploads/{{ exam.id }}/{{ exam.question_file }}" target="_blank" style="color:#34d399; font-weight:bold;">
+          دانلود / مشاهده فایل سوالات
+        </a>
+      </p>
+      {% if is_absent_after_exam %}
+        <p style="color:#fbbf24;">شما در این آزمون غایب بوده‌اید؛ دسترسی غایبین به فایل سوالات فعال است.</p>
+      {% endif %}
+    {% else %}
+      <p style="color:#f87171;">برای مشاهده فایل سوالات، شماره موبایل شما باید در لیست دعوت‌شده‌های این آزمون باشد.</p>
+    {% endif %}
+
+    {% if answer_ready and exam.answer_key_file %}
+      <p>
+        <a href="/uploads/{{ exam.id }}/{{ exam.answer_key_file }}" target="_blank" style="color:#a78bfa; font-weight:bold;">
+          مشاهده / دانلود پاسخنامه تشریحی
+        </a>
+      </p>
+    {% elif exam.show_answer_after and exam.answer_release_at %}
+      <p style="color:#94a3b8;">پاسخنامه در زمان {{ exam.answer_release_at }} منتشر می‌شود.</p>
+    {% endif %}
+
+    <form method="post" style="margin-top:14px;">
+      <input type="hidden" name="action" value="submit_answers">
+
+      <label>شماره موبایل ثبت‌شده</label>
+      <input name="phone" value="{{ phone }}" placeholder="0912..." required>
+
+      {% if exam_keys %}
+        <h3 style="margin-top:16px;">پاسخ‌برگ تستی</h3>
+        <div class="sheet">
+          {% for k in exam_keys %}
+            {% set prev_opt = saved_answers_map.get(k.question_no) %}
+            <div class="q-item">
+              <strong>{{ k.question_no }}</strong>
+              <div class="opts">
+                {% for opt in [1, 2, 3, 4] %}
+                  <label><input type="radio" name="ans_{{ k.question_no }}" value="{{ opt }}" {% if prev_opt == opt %}checked{% endif %}>{{ opt }}</label>
+                {% endfor %}
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+        <textarea name="answers" rows="2" placeholder="اختیاری: اگر متن آماده داری مثل 1:2,2:4 یا 24132 اینجا بنویس"></textarea>
+      {% else %}
+        <label>نمره خام (در صورت عدم ثبت کلید توسط طراح)</label>
+        <input name="self_score" type="number" step="0.01" value="0">
+        <label>پاسخ‌ها (مثلاً 1:2,2:4,3:1 یا 24132)</label>
+        <textarea name="answers" rows="4" required></textarea>
+      {% endif %}
+
+      <button class="primary" type="submit" {% if is_ended %}disabled style="opacity:0.5; cursor:not-allowed;"{% endif %}>
+        {{ 'مهلت ارسال پاسخ به پایان رسیده' if is_ended else 'ثبت و تصحیح پاسخنامه' }}
+      </button>
+    </form>
+  </div>
+
+  {% if user_report %}
+    <div class="box">
+      <h2>کارنامه شما</h2>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div style="color:#94a3b8; font-size:13px;">تراز شما</div>
+          <div style="font-size:22px; font-weight:bold; color:#a78bfa;">{{ user_report.taraaz }}</div>
+        </div>
+        {% if exam.show_rank %}
+          <div class="stat-card">
+            <div style="color:#94a3b8; font-size:13px;">رتبه شما</div>
+            <div style="font-size:22px; font-weight:bold;">{{ user_report.rank }}</div>
+          </div>
+        {% endif %}
+        {% if exam.show_participants_count %}
+          <div class="stat-card">
+            <div style="color:#94a3b8; font-size:13px;">تعداد شرکت‌کننده‌ها</div>
+            <div style="font-size:22px; font-weight:bold;">{{ participants_count }}</div>
+          </div>
+        {% endif %}
+        {% if exam.show_highest_taraaz %}
+          <div class="stat-card">
+            <div style="color:#94a3b8; font-size:13px;">بالاترین تراز</div>
+            <div style="font-size:22px; font-weight:bold; color:#34d399;">{{ highest_taraaz }}</div>
+          </div>
+        {% endif %}
+      </div>
+
+      {% if grade_stats %}
+        <p style="color:#cbd5e1; margin-top:12px;">
+          درست: <strong>{{ grade_stats.correct }}</strong> |
+          غلط: <strong>{{ grade_stats.wrong }}</strong> |
+          سفید: <strong>{{ grade_stats.blank }}</strong>
+        </p>
+      {% endif %}
+    </div>
+  {% endif %}
+</body>
+</html>

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <title>بیگ بنگ | آزمون‌ها</title>
+  <style>
+    body { background:#0b0b14; color:#f3f4f6; font-family:sans-serif; padding:24px; }
+    .top { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:18px; }
+    .card { background:#151526; border:1px solid #2b2b4a; border-radius:12px; padding:16px; margin-bottom:12px; }
+    a { color:#a78bfa; text-decoration:none; }
+  </style>
+</head>
+<body>
+  <div class="top">
+    <h1>آزمون‌های بیگ بنگ</h1>
+    <div>
+      {% if logged_in_student %}
+        <a href="/panel">پنل من</a> |
+      {% else %}
+        <a href="/login">ورود دانش‌آموز</a> |
+      {% endif %}
+      <a href="/admin">پنل ادمین</a>
+    </div>
+  </div>
+
+  {% for e in exams %}
+    <div class="card">
+      <h3><a href="/exam/{{ e.id }}">{{ e.title }}</a></h3>
+      <div>هزینه: {{ e.price }} تومان | شروع: {{ e.start_at or '-' }} | پایان: {{ e.end_at or '-' }}</div>
+    </div>
+  {% else %}
+    <p>هنوز آزمونی ثبت نشده است.</p>
+  {% endfor %}
+</body>
+</html>

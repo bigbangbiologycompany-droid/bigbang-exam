@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <title>ویرایش آزمون {{ exam.title }}</title>
+  <style>
+    body { background:#0b0b14; color:#f3f4f6; font-family:sans-serif; padding:24px; }
+    section { background:#151526; border:1px solid #2b2b4a; border-radius:12px; padding:18px; margin-bottom:18px; }
+    .row { display:flex; gap:12px; flex-wrap:wrap; margin-bottom:10px; align-items:center; }
+    input, select, button { padding:8px 10px; border-radius:8px; border:1px solid #35355a; background:#0d0d19; color:#fff; }
+    label.check { display:flex; align-items:center; gap:8px; margin:6px 0; }
+    button.primary { background:#7c3aed; border:none; padding:12px 22px; cursor:pointer; font-weight:bold; }
+  </style>
+</head>
+<body>
+  <a href="/admin" style="color:#a78bfa; text-decoration:none;">بازگشت به پنل ادمین</a>
+  <h1>ویرایش آزمون: {{ exam.title }}</h1>
+
+  {% if saved == 'exam' %}
+    <p style="color:#34d399;">تنظیمات و فایل‌های آزمون ذخیره شدند.</p>
+  {% elif saved == 'keys' %}
+    <p style="color:#34d399;">کلید سوالات ذخیره و نمرات همه شرکت‌کننده‌ها بازمحاسبه شدند.</p>
+  {% endif %}
+
+  <form method="post" enctype="multipart/form-data">
+    <input type="hidden" name="action" value="update_exam">
+
+    <section>
+      <h2>اطلاعات پایه و فایل‌ها (قابل ویرایش قبل و بعد از پایان آزمون)</h2>
+      <div class="row">
+        <input name="title" value="{{ exam.title }}" required style="flex:2;">
+        <input name="price" type="number" value="{{ exam.price }}">
+        <select name="question_mode">
+          <option value="pdf" {% if exam.question_mode == 'pdf' %}selected{% endif %}>PDF</option>
+          <option value="zip" {% if exam.question_mode == 'zip' %}selected{% endif %}>ZIP</option>
+        </select>
+      </div>
+      <div class="row">
+        <label>فایل فعلی سوال: <strong>{{ exam.question_file or 'ندارد' }}</strong></label>
+        <input type="file" name="question_file" accept=".pdf,.zip">
+        <label class="check"><input type="checkbox" name="remove_question_file"> حذف فایل سوال</label>
+      </div>
+      <div class="row">
+        <label>فایل فعلی پاسخنامه: <strong>{{ exam.answer_key_file or 'ندارد' }}</strong></label>
+        <input type="file" name="answer_key_file" accept=".pdf,.zip">
+        <label class="check"><input type="checkbox" name="remove_answer_key_file"> حذف فایل پاسخنامه</label>
+      </div>
+    </section>
+
+    <section>
+      <h2>دسترسی و زمان‌بندی</h2>
+      <label class="check"><input type="checkbox" name="has_negative" {% if exam.has_negative %}checked{% endif %}> نمره منفی | ضریب: <input type="number" name="neg_ratio" value="{{ exam.neg_ratio }}" style="width:70px;"></label>
+      <label class="check"><input type="checkbox" name="registered_only" {% if exam.registered_only %}checked{% endif %}> فقط برای ثبت‌نام‌کننده‌ها</label>
+      <label class="check"><input type="checkbox" name="absent_access" {% if exam.absent_access %}checked{% endif %}> دسترسی غایبین بعد از آزمون</label>
+      <label class="check"><input type="checkbox" name="show_answer_after" {% if exam.show_answer_after %}checked{% endif %}> نمایش پاسخنامه بعد از آزمون</label>
+      <div class="row">
+        <label>شروع: <input name="start_at" value="{{ exam.start_at or '' }}"></label>
+        <label>پایان: <input name="end_at" value="{{ exam.end_at or '' }}"></label>
+        <label>ساعت قرارگیری پاسخنامه: <input name="answer_release_at" value="{{ exam.answer_release_at or '' }}"></label>
+      </div>
+    </section>
+
+    <section>
+      <h2>کارنامه و تراز</h2>
+      <div class="row">
+        <label>ضریب تراز: <input type="number" name="taraaz_coef" value="{{ exam.taraaz_coef }}" style="width:90px;"></label>
+        <label>پایه تراز: <input type="number" name="taraaz_base" value="{{ exam.taraaz_base }}" style="width:90px;"></label>
+      </div>
+      <label class="check"><input type="checkbox" name="show_participants_count" {% if exam.show_participants_count %}checked{% endif %}> تعداد شرکت‌کننده‌ها</label>
+      <label class="check"><input type="checkbox" name="show_highest_taraaz" {% if exam.show_highest_taraaz %}checked{% endif %}> بالاترین تراز</label>
+      <label class="check"><input type="checkbox" name="show_rank" {% if exam.show_rank %}checked{% endif %}> رتبه</label>
+    </section>
+
+    <button class="primary" type="submit">ذخیره تغییرات آزمون</button>
+  </form>
+
+  <section>
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <h2>کلید سوالات و تصحیح خودکار</h2>
+      <button type="button" class="primary" onclick="toggleKeysBox()">باز/بسته کردن کلیدزنی</button>
+    </div>
+
+    <div id="keys-box" style="display:block; margin-top:12px;">
+      <form method="post">
+        <input type="hidden" name="action" value="save_keys">
+        <p style="color:#a1a1aa; font-size:14px;">
+          ورود سریع: <code>1:2,2:4,3:1</code> یا رشتهٔ گزینه‌ها مثل <code>24132</code> (یا از ردیف‌های پایین استفاده کن):
+        </p>
+        <input name="bulk_keys" placeholder="مثلاً 1:2,2:3,3:4,4:1 یا 2341..." style="width:100%; margin-bottom:12px;">
+
+        <div id="key-rows">
+          {% for k in keys %}
+            <div class="row key-row">
+              <input name="q_no[]" type="number" value="{{ k.question_no }}" style="width:90px;">
+              <select name="q_opt[]">
+                <option value="1" {% if k.correct_option == 1 %}selected{% endif %}>گزینه ۱</option>
+                <option value="2" {% if k.correct_option == 2 %}selected{% endif %}>گزینه ۲</option>
+                <option value="3" {% if k.correct_option == 3 %}selected{% endif %}>گزینه ۳</option>
+                <option value="4" {% if k.correct_option == 4 %}selected{% endif %}>گزینه ۴</option>
+              </select>
+              <input name="q_weight[]" type="number" step="0.1" value="{{ k.score_weight }}" style="width:100px;">
+            </div>
+          {% else %}
+            <div class="row key-row">
+              <input name="q_no[]" type="number" value="1" style="width:90px;">
+              <select name="q_opt[]">
+                <option value="1">گزینه ۱</option>
+                <option value="2">گزینه ۲</option>
+                <option value="3">گزینه ۳</option>
+                <option value="4">گزینه ۴</option>
+              </select>
+              <input name="q_weight[]" type="number" step="0.1" value="1" style="width:100px;">
+            </div>
+          {% endfor %}
+        </div>
+
+        <div class="row" style="margin-top:8px;">
+          <button type="button" onclick="addKeyRow()">+ افزودن سوال</button>
+          <button type="button" onclick="generateKeyRows()">ساخت خودکار N سوال</button>
+          <input id="auto-count" type="number" value="30" min="1" max="300" style="width:90px;">
+        </div>
+
+        <button class="primary" type="submit" style="margin-top:12px;">ذخیره کلید و محاسبه مجدد نمرات</button>
+      </form>
+    </div>
+  </section>
+
+  <script>
+    function toggleKeysBox() {
+      const box = document.getElementById("keys-box");
+      box.style.display = box.style.display === "none" ? "block" : "none";
+    }
+    function addKeyRow(num = null) {
+      const wrap = document.getElementById("key-rows");
+      const nextNum = num || (wrap.querySelectorAll(".key-row").length + 1);
+      const div = document.createElement("div");
+      div.className = "row key-row";
+      div.innerHTML = `
+        <input name="q_no[]" type="number" value="${nextNum}" style="width:90px;">
+        <select name="q_opt[]">
+          <option value="1">گزینه ۱</option>
+          <option value="2">گزینه ۲</option>
+          <option value="3">گزینه ۳</option>
+          <option value="4">گزینه ۴</option>
+        </select>
+        <input name="q_weight[]" type="number" step="0.1" value="1" style="width:100px;">
+      `;
+      wrap.appendChild(div);
+    }
+    function generateKeyRows() {
+      const count = parseInt(document.getElementById("auto-count").value || "30", 10);
+      const wrap = document.getElementById("key-rows");
+      wrap.innerHTML = "";
+      for (let i = 1; i <= count; i++) addKeyRow(i);
+    }
+  </script>
+</body>
+</html>
