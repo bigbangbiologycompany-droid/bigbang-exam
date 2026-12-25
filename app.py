@@ -1,6 +1,7 @@
 import os
 import sqlite3
 from datetime import datetime
+from werkzeug.security import check_password_hash, generate_password_hash
 from werkzeug.utils import secure_filename
 from flask import (
     Flask,
@@ -82,7 +83,8 @@ def init_db():
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             full_name TEXT NOT NULL DEFAULT '',
             phone TEXT NOT NULL UNIQUE,
-            grade_track TEXT NOT NULL DEFAULT ''
+            grade_track TEXT NOT NULL DEFAULT '',
+            password_hash TEXT NOT NULL DEFAULT ''
         );
 
         CREATE TABLE IF NOT EXISTS enrollments (
@@ -115,6 +117,7 @@ def init_db():
     ensure_column(db, "exams", "answer_key_file", "TEXT")
     ensure_column(db, "exams", "answer_release_at", "TEXT")
     ensure_column(db, "exams", "show_highest_taraaz", "INTEGER NOT NULL DEFAULT 1")
+    ensure_column(db, "students", "password_hash", "TEXT NOT NULL DEFAULT ''")
     db.commit()
 
 
@@ -145,6 +148,25 @@ def delete_exam_file(exam_id, filename):
     path = os.path.join(UPLOAD_ROOT, f"exam_{exam_id}", filename)
     if os.path.exists(path):
         os.remove(path)
+
+
+def current_student_phone(exam_id=None):
+    if session.get("student_phone"):
+        return session["student_phone"]
+    if exam_id is not None:
+        return session.get(f"student_phone_{exam_id}", "")
+    return ""
+
+
+def exam_phase(exam, now_str=None):
+    now_str = now_str or datetime.now().strftime("%Y/%m/%d %H:%M")
+    start_at = exam["start_at"] or ""
+    end_at = exam["end_at"] or ""
+    if start_at and now_str < start_at:
+        return "upcoming"
+    if end_at and now_str >= end_at:
+        return "ended"
+    return "active"
 
 
 def parse_answers_map(raw_text):
@@ -227,7 +249,127 @@ def compute_scoreboard(submissions, coef, base):
 def index():
     db = get_db()
     exams = db.execute("SELECT * FROM exams ORDER BY id DESC").fetchall()
-    return render_template("index.html", exams=exams)
+    return render_template("index.html", exams=exams, logged_in_student=bool(session.get("student_phone")))
+
+
+@app.route("/login", methods=["GET", "POST"])
+def student_login():
+    db = get_db()
+    error = None
+
+    if request.method == "POST":
+        phone = request.form.get("phone", "").strip()
+        password = request.form.get("password", "").strip()
+
+        student = db.execute("SELECT * FROM students WHERE phone = ?", (phone,)).fetchone()
+        if student and student["password_hash"] and check_password_hash(student["password_hash"], password):
+            session["student_phone"] = student["phone"]
+            return redirect(url_for("student_panel"))
+        error = "شماره موبایل یا رمز عبور اشتباه است (یا رمز برای حساب شما تنظیم نشده)."
+
+    return render_template("login.html", error=error)
+
+
+@app.route("/logout")
+def student_logout():
+    session.pop("student_phone", None)
+    return redirect(url_for("student_login"))
+
+
+@app.route("/panel")
+def student_panel():
+    phone = session.get("student_phone")
+    if not phone:
+        return redirect(url_for("student_login"))
+
+    db = get_db()
+    student = db.execute("SELECT * FROM students WHERE phone = ?", (phone,)).fetchone()
+    exams = db.execute("SELECT * FROM exams ORDER BY id DESC").fetchall()
+    enrolled_ids = {
+        r["exam_id"]
+        for r in db.execute("SELECT exam_id FROM enrollments WHERE phone = ?", (phone,)).fetchall()
+    }
+
+    now_str = datetime.now().strftime("%Y/%m/%d %H:%M")
+    active_exams = []
+    ended_exams = []
+    catalog_exams = []
+
+    for e in exams:
+        phase = exam_phase(e, now_str)
+        is_enrolled = e["id"] in enrolled_ids
+        answer_ready = bool(e["show_answer_after"]) and (
+            not e["answer_release_at"] or now_str >= e["answer_release_at"]
+        )
+
+        subs = db.execute(
+            "SELECT * FROM submissions WHERE exam_id = ? ORDER BY score DESC",
+            (e["id"],),
+        ).fetchall()
+        scoreboard, highest_taraaz, participants_count = compute_scoreboard(
+            subs, e["taraaz_coef"], e["taraaz_base"]
+        )
+        my_sub = next((s for s in subs if s["phone"] == phone), None)
+        report = scoreboard.get(phone)
+
+        is_absent = (phase == "ended") and is_enrolled and (my_sub is None)
+        can_download_q = bool(e["question_file"]) and (
+            (not e["registered_only"]) or is_enrolled or (e["absent_access"] and is_absent)
+        )
+        can_download_a = bool(e["answer_key_file"]) and answer_ready and (
+            (not e["registered_only"]) or is_enrolled or (e["absent_access"] and is_absent)
+        )
+
+        item = {
+            "exam": e,
+            "phase": phase,
+            "is_enrolled": is_enrolled,
+            "is_absent": is_absent,
+            "submitted": my_sub is not None,
+            "can_download_q": can_download_q,
+            "can_download_a": can_download_a,
+            "answer_ready": answer_ready,
+            "taraaz": report["taraaz"] if report else None,
+            "rank": report["rank"] if report else None,
+            "participants_count": participants_count,
+            "highest_taraaz": highest_taraaz,
+            "score": my_sub["score"] if my_sub else None,
+        }
+
+        if phase in ("active", "upcoming") and (is_enrolled or not e["registered_only"]):
+            active_exams.append(item)
+
+        if phase == "ended" and (is_enrolled or not e["registered_only"]):
+            ended_exams.append(item)
+
+        if not is_enrolled:
+            catalog_exams.append(item)
+
+    return render_template(
+        "panel.html",
+        student=student,
+        phone_label=phone,
+        active_exams=active_exams,
+        ended_exams=ended_exams,
+        catalog_exams=catalog_exams,
+    )
+
+
+@app.route("/panel/enroll/<int:exam_id>", methods=["POST"])
+def panel_enroll_exam(exam_id):
+    phone = session.get("student_phone")
+    if not phone:
+        return redirect(url_for("student_login"))
+
+    db = get_db()
+    exam = db.execute("SELECT * FROM exams WHERE id = ?", (exam_id,)).fetchone()
+    if exam and (not exam["registered_only"] or int(exam["price"] or 0) == 0):
+        db.execute(
+            "INSERT OR IGNORE INTO enrollments (exam_id, phone) VALUES (?, ?)",
+            (exam_id, phone),
+        )
+        db.commit()
+    return redirect(url_for("student_panel"))
 
 
 @app.route("/uploads/<int:exam_id>/<path:filename>")
@@ -237,20 +379,31 @@ def uploaded_file(exam_id, filename):
     if not exam:
         return "یافت نشد", 404
 
-    phone = session.get(f"student_phone_{exam_id}", "")
+    phone = current_student_phone(exam_id)
     is_admin = bool(session.get("is_admin"))
 
     if not is_admin:
-        if exam["registered_only"]:
-            enrolled = db.execute(
+        enrolled = bool(
+            db.execute(
                 "SELECT 1 FROM enrollments WHERE exam_id = ? AND phone = ?",
                 (exam_id, phone),
             ).fetchone()
-            if not enrolled:
-                return "فقط ثبت‌نام‌کننده‌ها دسترسی دارند.", 403
+        )
+        now_str = datetime.now().strftime("%Y/%m/%d %H:%M")
+        phase = exam_phase(exam, now_str)
+        submitted = bool(
+            db.execute(
+                "SELECT 1 FROM submissions WHERE exam_id = ? AND phone = ?",
+                (exam_id, phone),
+            ).fetchone()
+        )
+        is_absent = (phase == "ended") and enrolled and (not submitted)
+        has_access = (not exam["registered_only"]) or enrolled or (exam["absent_access"] and is_absent)
+
+        if not has_access:
+            return "فقط ثبت‌نام‌کننده‌ها دسترسی دارند.", 403
 
         if filename == exam["answer_key_file"]:
-            now_str = datetime.now().strftime("%Y/%m/%d %H:%M")
             answer_ready = bool(exam["show_answer_after"]) and (
                 not exam["answer_release_at"] or now_str >= exam["answer_release_at"]
             )
@@ -269,23 +422,28 @@ def exam_view(exam_id):
         return redirect(url_for("index"))
 
     now_str = datetime.now().strftime("%Y/%m/%d %H:%M")
-    is_ended = bool(exam["end_at"]) and now_str >= exam["end_at"]
+    phase = exam_phase(exam, now_str)
+    is_ended = phase == "ended"
     answer_ready = bool(exam["show_answer_after"]) and (
         not exam["answer_release_at"] or now_str >= exam["answer_release_at"]
     )
 
-    phone = session.get(f"student_phone_{exam_id}", "")
+    phone = current_student_phone(exam_id)
     message = None
     error = None
     grade_stats = None
 
     if request.method == "POST":
         action = request.form.get("action")
-        phone = request.form.get("phone", "").strip()
-        session[f"student_phone_{exam_id}"] = phone
+        form_phone = request.form.get("phone", "").strip()
+        if form_phone and not session.get("student_phone"):
+            phone = form_phone
+            session[f"student_phone_{exam_id}"] = phone
 
         if action == "submit_answers":
-            if exam["registered_only"]:
+            if is_ended:
+                error = "مهلت ارسال پاسخ این آزمون به پایان رسیده است."
+            elif exam["registered_only"]:
                 enrolled = db.execute(
                     "SELECT 1 FROM enrollments WHERE exam_id = ? AND phone = ?",
                     (exam_id, phone),
@@ -294,7 +452,17 @@ def exam_view(exam_id):
                     error = "شماره شما در لیست دعوت‌شده‌های این آزمون نیست."
 
             if not error:
+                sheet_parts = []
+                for key, val in request.form.items():
+                    if key.startswith("ans_") and val in ("1", "2", "3", "4"):
+                        q_num = key.replace("ans_", "", 1)
+                        if q_num.isdigit():
+                            sheet_parts.append(f"{q_num}:{val}")
+
                 answers = request.form.get("answers", "").strip()
+                if sheet_parts:
+                    answers = ",".join(sheet_parts)
+
                 auto_score, grade_stats = grade_submission(db, exam, answers)
                 if auto_score is not None:
                     final_score = auto_score
@@ -336,9 +504,13 @@ def exam_view(exam_id):
         or (exam["absent_access"] and is_absent_after_exam)
     )
 
-    has_keys = bool(
-        db.execute("SELECT 1 FROM exam_keys WHERE exam_id = ? LIMIT 1", (exam_id,)).fetchone()
-    )
+    exam_keys = db.execute(
+        "SELECT question_no, score_weight FROM exam_keys WHERE exam_id = ? ORDER BY question_no",
+        (exam_id,),
+    ).fetchall()
+
+    my_sub = next((s for s in submissions if s["phone"] == phone), None)
+    saved_answers_map = parse_answers_map(my_sub["answers"]) if my_sub else {}
     user_report = scoreboard.get(phone)
 
     return render_template(
@@ -347,7 +519,8 @@ def exam_view(exam_id):
         phone=phone,
         message=message,
         error=error,
-        has_keys=has_keys,
+        exam_keys=exam_keys,
+        saved_answers_map=saved_answers_map,
         grade_stats=grade_stats,
         is_ended=is_ended,
         answer_ready=answer_ready,
@@ -431,16 +604,23 @@ def admin():
             full_name = request.form.get("full_name", "").strip()
             phone = request.form.get("phone", "").strip()
             grade_track = request.form.get("grade_track", "").strip()
+            raw_pass = request.form.get("password", "").strip()
+            pw_hash = generate_password_hash(raw_pass) if raw_pass else ""
+
             if phone:
                 db.execute(
                     """
-                    INSERT INTO students (full_name, phone, grade_track)
-                    VALUES (?, ?, ?)
+                    INSERT INTO students (full_name, phone, grade_track, password_hash)
+                    VALUES (?, ?, ?, ?)
                     ON CONFLICT(phone) DO UPDATE SET
                         full_name = COALESCE(NULLIF(excluded.full_name, ''), students.full_name),
-                        grade_track = COALESCE(NULLIF(excluded.grade_track, ''), students.grade_track)
+                        grade_track = COALESCE(NULLIF(excluded.grade_track, ''), students.grade_track),
+                        password_hash = CASE
+                            WHEN excluded.password_hash != '' THEN excluded.password_hash
+                            ELSE students.password_hash
+                        END
                     """,
-                    (full_name, phone, grade_track),
+                    (full_name, phone, grade_track, pw_hash),
                 )
                 db.commit()
             return redirect(url_for("admin"))
@@ -455,7 +635,7 @@ def admin():
                 if clean:
                     phones.add(clean)
                     db.execute(
-                        "INSERT OR IGNORE INTO students (full_name, phone, grade_track) VALUES ('', ?, '')",
+                        "INSERT OR IGNORE INTO students (full_name, phone, grade_track, password_hash) VALUES ('', ?, '', '')",
                         (clean,),
                     )
 
@@ -473,7 +653,7 @@ def admin():
     enrollment_rows = db.execute("SELECT exam_id, phone FROM enrollments").fetchall()
     enrolled_map = {}
     for r in enrollment_rows:
-        enrolled_map.setdefault(r["exam_id"], set()).add(r["phone"])
+        enrolled_map.setdefault(r["exam_id"], []).append(r["phone"])
 
     selected_invite_exam_id = request.args.get("invite_exam_id", type=int)
     if not selected_invite_exam_id and exams:
