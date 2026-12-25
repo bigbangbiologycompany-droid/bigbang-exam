@@ -17,7 +17,6 @@
       --border: #e2def8;
       --primary: #6d28d9;
       --primary-2: #4f46e5;
-      --accent-mint: #10b981;
       --danger: #dc2626;
       --shadow: 0 12px 30px rgba(49, 27, 146, 0.08);
     }
@@ -68,6 +67,28 @@
 
     .brand-title { margin: 0; font-size: 1.18rem; font-weight: 800; color: #2e1065; }
     .brand-sub { font-size: 0.84rem; color: var(--muted); }
+
+    .tg-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 4px;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-decoration: none;
+      color: #4c1d95;
+      background: #f3e8ff;
+      border: 1px solid #d8b4fe;
+    }
+
+    .tg-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #10b981;
+    }
 
     .stepper {
       display: flex;
@@ -175,6 +196,7 @@
     }
 
     .card-hint { margin: 0 0 12px; font-size: 0.84rem; color: var(--muted); }
+    .helper-blue { font-size: 0.8rem; color: #4f46e5; margin-top: 4px; }
 
     .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
@@ -207,11 +229,69 @@
     input:focus, select:focus, textarea:focus { border-color: var(--primary); background: #fff; }
     textarea { min-height: 92px; resize: vertical; }
 
-    .checks {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    .q24-list {
+      display: flex;
+      flex-direction: column;
       gap: 10px;
-      margin-top: 14px;
+      margin-top: 8px;
+    }
+
+    .q24-item {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .q24-item input[type="checkbox"],
+    .q24-item input[type="radio"] {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      margin: 0;
+    }
+
+    .q24-inline-label {
+      font-size: 0.84rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .q24-small-input {
+      width: 84px !important;
+      padding: 6px 10px !important;
+      text-align: center;
+      font-weight: 700;
+      border-radius: 10px !important;
+    }
+
+    .q24-divider {
+      margin: 18px 0 14px;
+      padding-top: 16px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .q24-sub-title {
+      margin: 0 0 12px;
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: #2e1065;
+    }
+
+    .radio-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
     }
 
     .check-item {
@@ -353,7 +433,10 @@
           <div class="logo-badge">BB</div>
           <div>
             <h1 class="brand-title">مرکز کنترل آزمون‌ها | بیگ بنگ زیست</h1>
-            <div class="brand-sub">@BigbangBiology • الگوی منظم کوییز۲۴</div>
+            <a href="https://t.me/BigbangBiology" target="_blank" rel="noopener noreferrer" class="tg-link" dir="ltr">
+              <span class="tg-dot"></span>
+              <span>t.me/BigbangBiology</span>
+            </a>
           </div>
         </div>
         <div class="actions">
@@ -393,34 +476,67 @@
             <h2 class="card-title"><span class="step-num">۲</span>تنظیمات آزمون</h2>
             <span class="card-tag">زمان‌بندی و نمره</span>
           </div>
-          <div class="grid-3">
-            <div class="field">
-              <label for="questionMode">نوع برگزاری</label>
-              <select id="questionMode" name="question_mode">
-                <option value="pdf">دفترچه PDF / ZIP</option>
-                <option value="online">آنلاین</option>
-              </select>
+
+          <div class="q24-list">
+            <div class="q24-item" style="cursor:default;">
+              <label style="display:flex;align-items:center;gap:10px;margin:0;cursor:pointer;">
+                <input type="checkbox" name="has_negative" checked>
+                <span>آزمون امتیاز منفی دارد</span>
+              </label>
+              <span class="q24-inline-label">ضریب درستی نسبت به نادرستی:</span>
+              <input type="number" name="neg_ratio" value="3" min="1" class="q24-small-input">
             </div>
-            <div class="field">
-              <label for="startAt">زمان شروع</label>
-              <input id="startAt" type="text" name="start_at" placeholder="1405/10/05 08:00">
-            </div>
-            <div class="field">
-              <label for="endAt">زمان پایان</label>
-              <input id="endAt" type="text" name="end_at" placeholder="1405/10/05 22:00">
-            </div>
-            <div class="field">
-              <label for="negRatio">ضریب نمره منفی (غلط به درست)</label>
-              <input id="negRatio" type="number" name="neg_ratio" value="3" min="1">
-            </div>
+
+            <label class="q24-item">
+              <input type="checkbox" name="registered_only" checked>
+              <span>آزمون برای فروش یا ثبت نام کاربران میباشد</span>
+            </label>
+
+            <label class="q24-item">
+              <input type="checkbox" name="same_grade_only">
+              <span>آزمون فقط به دانش آموزان همین پایه نمایش داده شود</span>
+            </label>
+
+            <label class="q24-item">
+              <input type="checkbox" name="absent_access" checked>
+              <span>بعد از اتمام مهلت شرکت در آزمون افراد غایب می توانند به سوالات و پاسخنامه دسترسی داشته باشند</span>
+            </label>
+
+            <label class="q24-item">
+              <input type="checkbox" name="allow_edit_before_report">
+              <span>امکان ویرایش پاسخنامه قبل از صدور کارنامه</span>
+            </label>
+
+            <label class="q24-item">
+              <input type="checkbox" name="show_answer_after" checked>
+              <span>کاربر پس از آزمون میتواند سوالات و پاسخنامه رو مشاهده کند</span>
+            </label>
+
+            <label class="q24-item">
+              <input type="checkbox" name="in_person_exam">
+              <span>آزمون بصورت حضوری هم برگزار می شود</span>
+            </label>
           </div>
-          <div class="checks">
-            <label class="check-item"><input type="checkbox" name="has_negative" checked> نمره منفی دارد</label>
-            <label class="check-item"><input type="checkbox" name="registered_only" checked> فقط ثبت‌نام‌شده‌ها</label>
-            <label class="check-item"><input type="checkbox" name="same_grade_only"> محدود به هم‌پایه‌ها</label>
-            <label class="check-item"><input type="checkbox" name="absent_access" checked> دسترسی غایبین به فایل</label>
-            <label class="check-item"><input type="checkbox" name="allow_edit_before_report"> ویرایش قبل از کارنامه</label>
-            <label class="check-item"><input type="checkbox" name="in_person_exam"> آزمون حضوری</label>
+
+          <div class="q24-divider">
+            <h3 class="q24-sub-title">تنظیمات برگزاری</h3>
+            <div class="grid-3">
+              <div class="field">
+                <label for="questionMode">نوع برگزاری</label>
+                <select id="questionMode" name="question_mode">
+                  <option value="pdf">دفترچه PDF / ZIP</option>
+                  <option value="online">آنلاین</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="startAt">تاریخ و ساعت آغاز آزمون</label>
+                <input id="startAt" type="text" name="start_at" placeholder="1405/10/11 00:00">
+              </div>
+              <div class="field">
+                <label for="endAt">تاریخ و ساعت پایان آزمون</label>
+                <input id="endAt" type="text" name="end_at" placeholder="1405/10/11 00:00">
+              </div>
+            </div>
           </div>
         </section>
 
@@ -430,40 +546,68 @@
             <h2 class="card-title"><span class="step-num">۳</span>تنظیمات کارنامه</h2>
             <span class="card-tag">تراز و رتبه</span>
           </div>
-          <div class="grid-2">
-            <div class="field">
-              <label for="reportMode">نحوه انتشار کارنامه</label>
-              <select id="reportMode" name="report_access_mode">
-                <option value="scheduled">زمان‌بندی‌شده</option>
-                <option value="immediate">فوری</option>
-              </select>
+
+          <div class="field" style="margin-bottom: 12px;">
+            <label>نوع دسترسی به کارنامه</label>
+            <div class="radio-row">
+              <label class="q24-item">
+                <input type="radio" name="report_access_mode" value="immediate">
+                <span>بلافاصله پس از آزمون</span>
+              </label>
+              <label class="q24-item">
+                <input type="radio" name="report_access_mode" value="scheduled" checked>
+                <span>بر اساس تاریخ و زمان تعیین شده</span>
+              </label>
             </div>
+          </div>
+
+          <div class="grid-2" style="margin-bottom: 12px;">
             <div class="field">
-              <label for="answerReleaseAt">زمان انتشار پاسخنامه</label>
-              <input id="answerReleaseAt" type="text" name="answer_release_at" placeholder="1405/10/05 22:30">
+              <label for="answerReleaseAt">تاریخ و ساعت دسترسی به کارنامه / پاسخنامه</label>
+              <input id="answerReleaseAt" type="text" name="answer_release_at" placeholder="1405/10/15 00:00">
+              <span class="helper-blue">پس از پایان آزمون به مدیریت آزمون مراجعه کرده و صدور کارنامه را بزنید یا درخواست خودکار ثبت کنید.</span>
             </div>
-            <div class="field">
-              <label for="topRanksCount">تعداد رتبه‌های برتر</label>
-              <input id="topRanksCount" type="number" name="top_ranks_count" value="100" min="1">
-            </div>
-            <div class="grid-2" style="gap: 10px;">
+          </div>
+
+          <div class="q24-list">
+            <label class="q24-item">
+              <input type="checkbox" name="show_participants_count" checked>
+              <span>نمایش تعداد شرکت کنندگان در کارنامه</span>
+            </label>
+            <label class="q24-item">
+              <input type="checkbox" name="show_total_score" checked>
+              <span>نمایش نمره کل در کارنامه</span>
+            </label>
+            <label class="q24-item">
+              <input type="checkbox" name="show_rank" checked>
+              <span>نمایش رتبه کل در کارنامه</span>
+            </label>
+            <label class="q24-item">
+              <input type="checkbox" name="show_highest_taraaz" checked>
+              <span>نمایش تراز و بالاترین تراز در کارنامه</span>
+            </label>
+            <label class="q24-item">
+              <input type="checkbox" name="show_top_ranks" checked>
+              <span>نمایش رتبه های برتر کلاس و آزمون</span>
+            </label>
+          </div>
+
+          <div class="q24-divider">
+            <div class="grid-3">
+              <div class="field">
+                <label for="topRanksCount">تعداد نفرات برتر</label>
+                <input id="topRanksCount" type="number" name="top_ranks_count" value="100" min="1">
+                <span class="helper-blue">این عدد برای تعیین سهم هر مدرسه یا بخش از نفرات برتر آزمون می‌باشد.</span>
+              </div>
               <div class="field">
                 <label for="taraazCoef">ضریب تراز</label>
                 <input id="taraazCoef" type="number" name="taraaz_coef" value="1000">
               </div>
               <div class="field">
-                <label for="taraazBase">مبنای تراز</label>
+                <label for="taraazBase">پایه تراز</label>
                 <input id="taraazBase" type="number" name="taraaz_base" value="5000">
               </div>
             </div>
-          </div>
-          <div class="checks">
-            <label class="check-item"><input type="checkbox" name="show_answer_after" checked> نمایش پاسخنامه بعد از آزمون</label>
-            <label class="check-item"><input type="checkbox" name="show_participants_count" checked> نمایش تعداد شرکت‌کنندگان</label>
-            <label class="check-item"><input type="checkbox" name="show_total_score" checked> نمایش نمره کل</label>
-            <label class="check-item"><input type="checkbox" name="show_highest_taraaz" checked> نمایش بالاترین تراز</label>
-            <label class="check-item"><input type="checkbox" name="show_rank" checked> نمایش رتبه</label>
-            <label class="check-item"><input type="checkbox" name="show_top_ranks" checked> نمایش رتبه‌های برتر</label>
           </div>
         </section>
 
@@ -484,7 +628,7 @@
             </div>
             <div class="field full">
               <label for="fileDesc">توضیحات فایل‌ها</label>
-              <input id="fileDesc" type="text" name="file_description" placeholder="مثلاً: دفترچه زیست‌شناسی + پاسخنامه تشریحی">
+              <input id="fileDesc" type="text" name="file_description" placeholder="مثلاً: دفترچه سوالات زیست‌شناسی + پاسخنامه تشریحی">
             </div>
           </div>
         </section>
