@@ -54,25 +54,33 @@
     .brand { display: flex; align-items: center; gap: 12px; }
 
     .logo-badge {
-      width: 48px;
-      height: 48px;
+      width: 50px;
+      height: 50px;
       border-radius: 16px;
       display: grid;
       place-items: center;
       color: #fff;
-      font-weight: 900;
-      background: linear-gradient(135deg, #2e1065, var(--primary), var(--primary-2));
-      box-shadow: 0 8px 18px rgba(109, 40, 217, 0.24);
+      background: radial-gradient(circle at 35% 30%, #a855f7, #4f46e5 55%, #1e1b4b 100%);
+      box-shadow: 0 8px 20px rgba(79, 70, 229, 0.28);
+      border: 1px solid rgba(196, 181, 253, 0.55);
+      flex-shrink: 0;
+    }
+
+    .logo-badge svg {
+      width: 30px;
+      height: 30px;
+      display: block;
     }
 
     .brand-title { margin: 0; font-size: 1.18rem; font-weight: 800; color: #2e1065; }
+    .brand-sub { font-size: 0.84rem; color: var(--muted); }
 
     .tg-link {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      margin-top: 4px;
-      padding: 2px 10px;
+      gap: 7px;
+      margin-top: 5px;
+      padding: 4px 12px;
       border-radius: 999px;
       font-size: 0.82rem;
       font-weight: 700;
@@ -80,6 +88,12 @@
       color: #4c1d95;
       background: #f3e8ff;
       border: 1px solid #d8b4fe;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .tg-link:hover {
+      background: #ede9fe;
+      transform: translateY(-1px);
     }
 
     .tg-dot {
@@ -87,6 +101,14 @@
       height: 7px;
       border-radius: 50%;
       background: #10b981;
+      flex-shrink: 0;
+    }
+
+    .tg-handle {
+      direction: ltr;
+      unicode-bidi: isolate;
+      font-weight: 800;
+      color: #6d28d9;
     }
 
     .stepper {
@@ -415,12 +437,28 @@
     {% else %}
       <div class="topbar">
         <div class="brand">
-          <div class="logo-badge">BB</div>
+          <div class="logo-badge" aria-label="ارم بیگ بنگ">
+            <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true">
+              <defs>
+                <radialGradient id="bbCore" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#ffffff" />
+                  <stop offset="45%" stop-color="#6ee7b7" />
+                  <stop offset="100%" stop-color="#c084fc" stop-opacity="0" />
+                </radialGradient>
+              </defs>
+              <ellipse cx="32" cy="32" rx="24" ry="10" transform="rotate(-24 32 32)" stroke="#e9d5ff" stroke-width="2" stroke-dasharray="4 3" opacity="0.9" />
+              <ellipse cx="32" cy="32" rx="24" ry="10" transform="rotate(34 32 32)" stroke="#6ee7b7" stroke-width="1.8" opacity="0.75" />
+              <circle cx="32" cy="32" r="15" fill="url(#bbCore)" />
+              <path d="M32 13L35.8 27.2L50 32L35.8 36.8L32 51L28.2 36.8L14 32L28.2 27.2L32 13Z" fill="#ffffff" />
+              <circle cx="32" cy="32" r="3.4" fill="#2e1065" />
+            </svg>
+          </div>
           <div>
             <h1 class="brand-title">مرکز کنترل آزمون‌ها | بیگ بنگ زیست</h1>
-            <a href="https://t.me/BigbangBiology" target="_blank" rel="noopener noreferrer" class="tg-link" dir="ltr">
+            <a href="https://t.me/BigbangBiology" target="_blank" rel="noopener noreferrer" class="tg-link">
               <span class="tg-dot"></span>
-              <span>t.me/BigbangBiology</span>
+              <span>دسترسی به کانال تلگرام بیگ بنگ</span>
+              <span class="tg-handle">t.me/BigbangBiology</span>
             </a>
           </div>
         </div>
@@ -444,7 +482,6 @@
         <input type="hidden" name="action" value="create_exam">
         <input type="hidden" name="price" value="0">
 
-        <!-- ۱. عنوان آزمون -->
         <section id="box-title" class="card">
           <div class="card-head">
             <h2 class="card-title"><span class="step-num">۱</span>عنوان آزمون</h2>
@@ -456,7 +493,6 @@
           </div>
         </section>
 
-        <!-- ۲. تنظیمات آزمون -->
         <section id="box-settings" class="card">
           <div class="card-head">
             <h2 class="card-title"><span class="step-num">۲</span>تنظیمات آزمون</h2>
@@ -526,7 +562,6 @@
           </div>
         </section>
 
-        <!-- ۳. تنظیمات کارنامه -->
         <section id="box-report" class="card">
           <div class="card-head">
             <h2 class="card-title"><span class="step-num">۳</span>تنظیمات کارنامه</h2>
@@ -597,7 +632,6 @@
           </div>
         </section>
 
-        <!-- ۴. بارگذاری فایل‌های آزمون -->
         <section id="box-files" class="card">
           <div class="card-head">
             <h2 class="card-title"><span class="step-num">۴</span>بارگذاری فایل‌های آزمون</h2>
@@ -619,7 +653,6 @@
           </div>
         </section>
 
-        <!-- ۵. مدیریت سوالات و پاسخنامه (وارد کردن کلیدها) -->
         <section id="box-keys" class="card">
           <div class="card-head">
             <h2 class="card-title"><span class="step-num">۵</span>مدیریت سوالات و پاسخنامه (وارد کردن کلیدها)</h2>
@@ -651,7 +684,6 @@
         </div>
       </form>
 
-      <!-- ۶. دعوت به آزمون -->
       {% if exams %}
       <section id="box-invite" class="card">
         <div class="card-head">
@@ -696,7 +728,6 @@
       </section>
       {% endif %}
 
-      <!-- افزودن دانش‌آموز -->
       <section class="card">
         <div class="card-head">
           <h2 class="card-title"><span class="step-num">+</span>افزودن یا بروزرسانی دانش‌آموز</h2>
@@ -712,7 +743,6 @@
         </form>
       </section>
 
-      <!-- لیست آزمون‌ها -->
       <section class="card">
         <div class="card-head"><h2 class="card-title"><span class="step-num">≡</span>آزمون‌های ثبت‌شده</h2></div>
         {% if exams %}
