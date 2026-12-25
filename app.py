@@ -393,11 +393,20 @@ def student_logout():
 
 @app.route("/panel")
 def student_panel():
+    db = get_db()
     phone = session.get("student_phone")
+    preview_mode = False
+
+    if not phone and session.get("is_admin"):
+        preview_mode = True
+        phone = normalize_phone(request.args.get("student_phone"))
+        if not phone:
+            row = db.execute("SELECT phone FROM students ORDER BY id ASC LIMIT 1").fetchone()
+            phone = row["phone"] if row else normalize_phone(ADMIN_PHONE)
+
     if not phone:
         return redirect(url_for("index"))
 
-    db = get_db()
     student = db.execute("SELECT * FROM students WHERE phone = ?", (phone,)).fetchone()
     exams = db.execute("SELECT * FROM exams ORDER BY id DESC").fetchall()
     enrolled_ids = {
@@ -429,10 +438,10 @@ def student_panel():
 
         is_absent = (phase == "ended") and is_enrolled and (my_sub is None)
         can_download_q = bool(e["question_file"]) and (
-            (not e["registered_only"]) or is_enrolled or (e["absent_access"] and is_absent)
+            preview_mode or (not e["registered_only"]) or is_enrolled or (e["absent_access"] and is_absent)
         )
-        can_download_a = bool(e["answer_key_file"]) and answer_ready and (
-            (not e["registered_only"]) or is_enrolled or (e["absent_access"] and is_absent)
+        can_download_a = bool(e["answer_key_file"]) and (
+            preview_mode or (answer_ready and ((not e["registered_only"]) or is_enrolled or (e["absent_access"] and is_absent)))
         )
 
         item = {
@@ -451,10 +460,10 @@ def student_panel():
             "score": my_sub["score"] if my_sub else None,
         }
 
-        if phase in ("active", "upcoming") and (is_enrolled or not e["registered_only"]):
+        if phase in ("active", "upcoming") and (is_enrolled or not e["registered_only"] or preview_mode):
             active_exams.append(item)
 
-        if phase == "ended" and (is_enrolled or not e["registered_only"]):
+        if phase == "ended" and (is_enrolled or not e["registered_only"] or preview_mode):
             ended_exams.append(item)
 
         if not is_enrolled:
@@ -467,6 +476,7 @@ def student_panel():
         active_exams=active_exams,
         ended_exams=ended_exams,
         catalog_exams=catalog_exams,
+        preview_mode=preview_mode,
     )
 
 
@@ -816,6 +826,7 @@ def edit_exam(exam_id):
     if not exam:
         return redirect(url_for("admin"))
 
+    message = None
     if request.method == "POST":
         action = request.form.get("action", "update_exam")
         f = request.form
@@ -823,92 +834,106 @@ def edit_exam(exam_id):
         if action == "save_keys":
             bulk_text = f.get("bulk_keys", "").strip()
             db.execute("DELETE FROM exam_keys WHERE exam_id = ?", (exam_id,))
-
             if bulk_text:
                 pairs = parse_answers_map(bulk_text)
                 for q_no, opt in pairs.items():
                     db.execute(
-                        "INSERT INTO exam_keys (exam_id, question_no, correct_option, score_weight) VALUES (?, ?, ?, 1.0)",
+                        """
+                        INSERT INTO exam_keys (exam_id, question_no, correct_option, score_weight)
+                        VALUES (?, ?, ?, 1.0)
+                        ON CONFLICT(exam_id, question_no) DO UPDATE SET correct_option = excluded.correct_option
+                        """,
                         (exam_id, q_no, opt),
                     )
-
-            subs = db.execute("SELECT id, answers FROM submissions WHERE exam_id = ?", (exam_id,)).fetchall()
-            for s in subs:
-                new_score, _ = grade_submission(db, exam, s["answers"])
-                if new_score is not None:
-                    db.execute("UPDATE submissions SET score = ? WHERE id = ?", (new_score, s["id"]))
-
             db.commit()
-            return redirect(url_for("edit_exam", exam_id=exam_id, saved="keys"))
-
-        remove_q = bool(f.get("remove_question_file"))
-        remove_a = bool(f.get("remove_answer_key_file"))
-
-        new_q = save_exam_file(exam_id, request.files.get("question_file"), "questions")
-        new_a = save_exam_file(exam_id, request.files.get("answer_key_file"), "answers")
-
-        if remove_q:
-            delete_exam_file(exam_id, exam["question_file"])
-            q_file = None
+            message = "کلید سوالات ذخیره شد."
         else:
-            if new_q and exam["question_file"] and new_q != exam["question_file"]:
-                delete_exam_file(exam_id, exam["question_file"])
-            q_file = new_q or exam["question_file"]
+            report_mode = f.get("report_access_mode", "scheduled")
+            release_at = None if report_mode == "immediate" else (f.get("answer_release_at", "").strip() or None)
 
-        if remove_a:
-            delete_exam_file(exam_id, exam["answer_key_file"])
-            a_file = None
-        else:
-            if new_a and exam["answer_key_file"] and new_a != exam["answer_key_file"]:
-                delete_exam_file(exam_id, exam["answer_key_file"])
-            a_file = new_a or exam["answer_key_file"]
+            q_file = exam["question_file"]
+            a_file = exam["answer_key_file"]
+            new_q = save_exam_file(exam_id, request.files.get("question_file"), "questions")
+            new_a = save_exam_file(exam_id, request.files.get("answer_key_file"), "answers")
+            if new_q:
+                delete_exam_file(exam_id, q_file)
+                q_file = new_q
+            if new_a:
+                delete_exam_file(exam_id, a_file)
+                a_file = new_a
 
-        file_desc = f.get("file_description", "").strip() or exam["file_description"]
+            db.execute(
+                """
+                UPDATE exams SET
+                    title = ?,
+                    price = ?,
+                    question_mode = ?,
+                    question_file = ?,
+                    answer_key_file = ?,
+                    file_description = ?,
+                    has_negative = ?,
+                    neg_ratio = ?,
+                    registered_only = ?,
+                    same_grade_only = ?,
+                    absent_access = ?,
+                    allow_edit_before_report = ?,
+                    show_answer_after = ?,
+                    in_person_exam = ?,
+                    start_at = ?,
+                    end_at = ?,
+                    answer_release_at = ?,
+                    show_participants_count = ?,
+                    show_total_score = ?,
+                    show_highest_taraaz = ?,
+                    show_rank = ?,
+                    show_top_ranks = ?,
+                    top_ranks_count = ?,
+                    taraaz_coef = ?,
+                    taraaz_base = ?
+                WHERE id = ?
+                """,
+                (
+                    f.get("title", exam["title"]).strip(),
+                    int(f.get("price", exam["price"] or 0) or 0),
+                    f.get("question_mode", exam["question_mode"] or "pdf"),
+                    q_file,
+                    a_file,
+                    f.get("file_description", "").strip() or None,
+                    1 if f.get("has_negative") else 0,
+                    int(f.get("neg_ratio", exam["neg_ratio"] or 3) or 3),
+                    1 if f.get("registered_only") else 0,
+                    1 if f.get("same_grade_only") else 0,
+                    1 if f.get("absent_access") else 0,
+                    1 if f.get("allow_edit_before_report") else 0,
+                    1 if f.get("show_answer_after") else 0,
+                    1 if f.get("in_person_exam") else 0,
+                    f.get("start_at", "").strip() or None,
+                    f.get("end_at", "").strip() or None,
+                    release_at,
+                    1 if f.get("show_participants_count") else 0,
+                    1 if f.get("show_total_score") else 0,
+                    1 if f.get("show_highest_taraaz") else 0,
+                    1 if f.get("show_rank") else 0,
+                    1 if f.get("show_top_ranks") else 0,
+                    int(f.get("top_ranks_count", exam["top_ranks_count"] or 100) or 100),
+                    int(f.get("taraaz_coef", exam["taraaz_coef"] or 1000) or 1000),
+                    int(f.get("taraaz_base", exam["taraaz_base"] or 5000) or 5000),
+                    exam_id,
+                ),
+            )
+            db.commit()
+            message = "تغییرات آزمون ذخیره شد."
 
-        db.execute(
-            """
-            UPDATE exams SET
-                title = ?, price = ?, question_mode = ?,
-                question_file = ?, answer_key_file = ?, file_description = ?,
-                has_negative = ?, neg_ratio = ?, registered_only = ?,
-                absent_access = ?, show_answer_after = ?,
-                start_at = ?, end_at = ?, answer_release_at = ?,
-                show_participants_count = ?, show_highest_taraaz = ?, show_rank = ?,
-                taraaz_coef = ?, taraaz_base = ?
-            WHERE id = ?
-            """,
-            (
-                f.get("title", "").strip(),
-                int(f.get("price", 0) or 0),
-                f.get("question_mode", "pdf"),
-                q_file,
-                a_file,
-                file_desc,
-                1 if f.get("has_negative") else 0,
-                int(f.get("neg_ratio", 3) or 3),
-                1 if f.get("registered_only") else 0,
-                1 if f.get("absent_access") else 0,
-                1 if f.get("show_answer_after") else 0,
-                f.get("start_at", "").strip() or None,
-                f.get("end_at", "").strip() or None,
-                f.get("answer_release_at", "").strip() or None,
-                1 if f.get("show_participants_count") else 0,
-                1 if f.get("show_highest_taraaz") else 0,
-                1 if f.get("show_rank") else 0,
-                int(f.get("taraaz_coef", 1000) or 1000),
-                int(f.get("taraaz_base", 5000) or 5000),
-                exam_id,
-            ),
-        )
-        db.commit()
-        return redirect(url_for("edit_exam", exam_id=exam_id, saved="exam"))
+        exam = db.execute("SELECT * FROM exams WHERE id = ?", (exam_id,)).fetchone()
 
     keys = db.execute(
-        "SELECT * FROM exam_keys WHERE exam_id = ? ORDER BY question_no",
+        "SELECT question_no, correct_option FROM exam_keys WHERE exam_id = ? ORDER BY question_no",
         (exam_id,),
     ).fetchall()
-    return render_template("edit_exam.html", exam=exam, keys=keys, saved=request.args.get("saved"))
+    bulk_keys = ", ".join(f"{k['question_no']}:{k['correct_option']}" for k in keys)
+
+    return render_template("edit_exam.html", exam=exam, bulk_keys=bulk_keys, message=message)
 
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=int(os.getenv("PORT", 5000)), debug=True)
+    app.run(host="0.0.0.0", port=int(os.getenv("PORT", "5000")))
