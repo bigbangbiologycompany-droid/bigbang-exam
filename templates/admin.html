@@ -313,6 +313,151 @@
       font-weight: 600;
     }
 
+    /* بخش ۴: بارگذاری فایل‌های آزمون (چیدمان شبیه عکس ۲ بدون متن‌های بنفش) */
+    .files-card {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 22px;
+      padding: 22px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+      scroll-margin-top: 20px;
+    }
+    .files-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid #eef0f4;
+    }
+    .files-title {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: #111827;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .files-step {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      display: inline-grid;
+      place-items: center;
+      font-size: 0.82rem;
+      font-weight: 800;
+      background: #f3f4f6;
+      color: #111827;
+      border: 1px solid #d1d5db;
+    }
+    .files-notes {
+      list-style: none;
+      margin: 0 0 20px;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.88rem;
+      line-height: 1.7;
+      color: #1f2937;
+    }
+    .files-notes li {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .files-check {
+      color: #374151;
+      font-weight: 800;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .files-limit-red {
+      color: #dc2626;
+      font-weight: 800;
+    }
+    .files-table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      margin-bottom: 16px;
+    }
+    .files-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      color: #1f2937;
+      min-width: 780px;
+    }
+    .files-table th {
+      background: #ffffff;
+      color: #111827;
+      font-weight: 800;
+      padding: 12px 10px;
+      border-bottom: 1px solid #e5e7eb;
+      text-align: center;
+      white-space: nowrap;
+    }
+    .files-table td {
+      padding: 12px 10px;
+      border-bottom: 1px solid #f1f3f5;
+      text-align: center;
+      vertical-align: middle;
+      color: #1f2937;
+    }
+    .files-active-icon {
+      color: #65a30d;
+      font-weight: 900;
+      font-size: 1.05rem;
+    }
+    .files-view-link {
+      color: #2563eb;
+      text-decoration: none;
+      font-weight: 700;
+    }
+    .files-view-link:hover { text-decoration: underline; }
+    .files-row-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .files-icon-btn {
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      padding: 4px;
+      color: #1d4ed8;
+      font-size: 0.95rem;
+    }
+    .files-footer-bar {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .files-add-btn {
+      background: #111827;
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 22px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .files-add-btn:hover { background: #1f2937; }
+    .files-form-panel {
+      border: 1px solid #e5e7eb;
+      background: #fafafa;
+      border-radius: 14px;
+      padding: 16px;
+      margin-top: 10px;
+    }
+
     .key-toolbar {
       display: flex;
       flex-wrap: wrap;
@@ -632,23 +777,145 @@
           </div>
         </section>
 
-        <section id="box-files" class="card">
-          <div class="card-head">
-            <h2 class="card-title"><span class="step-num">۴</span>بارگذاری فایل‌های آزمون</h2>
-            <span class="card-tag">PDF / ZIP</span>
+        <section id="box-files" class="files-card">
+          <div class="files-head">
+            <h2 class="files-title">
+              <span class="files-step">۴</span>
+              <span>بارگذاری فایل‌های آزمون</span>
+            </h2>
           </div>
-          <div class="grid-2">
-            <div class="field">
-              <label for="questionFile">فایل دفترچه سوالات</label>
-              <input id="questionFile" type="file" name="question_file" accept=".pdf,.zip">
+
+          <ul class="files-notes">
+            <li>
+              <span class="files-check">✓</span>
+              <span>کاربر گرامی، زمان ثبت فایل سوال مدت زمان نمایش هر فایل را اینگونه تعیین کنید: درصورتی که آزمون شما یک فایل سوال دارد زمان نمایش آن برابر با زمان کل آزمون و در حالت چند دفترچه‌ای مجموع زمان همه فایل سوالات باید برابر با زمان آزمون باشد.</span>
+            </li>
+            <li>
+              <span class="files-check">✓</span>
+              <span>فایل‌ها با ترتیب ثبت نمایش داده می‌شوند.</span>
+            </li>
+            <li>
+              <span class="files-check">✓</span>
+              <span>در حالت چند دفترچه‌ای و با نوع برگزاری شناور تنظیمات تایمر باید روی گزینه «عدم توقف تایمر در صورت خروج از پنل آزمون» قرار گیرد.</span>
+            </li>
+            <li>
+              <span class="files-check">✓</span>
+              <span>در حالت چند دفترچه‌ای در زمان ثبت یا ویرایش هر فایل سوال، رنج سوالات (مقادیر از سوال و تا سوال) را مشخص کنید.</span>
+            </li>
+            <li>
+              <span class="files-check">✓</span>
+              <span>فایل‌های آپلود شده <span class="files-limit-red">حداکثر تا یک سال</span> بر روی سرور نگهداری می‌شود. لطفاً در صورت نیاز، از نسخه‌ای از فایل‌ها در سیستم شخصی‌تان نگهداری کنید.</span>
+            </li>
+          </ul>
+
+          <div class="files-table-wrap">
+            <table class="files-table" id="examFilesTable">
+              <thead>
+                <tr>
+                  <th>ردیف</th>
+                  <th>عنوان فایل</th>
+                  <th>نوع فایل</th>
+                  <th>زمان نمایش (دقیقه)</th>
+                  <th>تاریخ دسترسی</th>
+                  <th>از سوال</th>
+                  <th>تا سوال</th>
+                  <th>فعال</th>
+                  <th>مشاهده فایل</th>
+                  <th>عملیات</th>
+                </tr>
+              </thead>
+              <tbody id="examFilesBody">
+                <tr data-file-row="1">
+                  <td>۱</td>
+                  <td>سوال</td>
+                  <td>سوال</td>
+                  <td>۴۵</td>
+                  <td>—</td>
+                  <td>۱</td>
+                  <td>۴۵</td>
+                  <td><span class="files-active-icon">✓</span></td>
+                  <td><a href="#box-files" class="files-view-link">مشاهده فایل</a></td>
+                  <td>
+                    <div class="files-row-actions">
+                      <button type="button" class="files-icon-btn" title="ویرایش" onclick="toggleFileForm()">✎</button>
+                      <button type="button" class="files-icon-btn" title="حذف" onclick="removeFileRow(this)">🗑</button>
+                    </div>
+                  </td>
+                </tr>
+                <tr data-file-row="2">
+                  <td>۲</td>
+                  <td>پاسخ</td>
+                  <td>پاسخ</td>
+                  <td>۰</td>
+                  <td>۱۴۰۵/۱۰/۰۴ ۸:۰۰</td>
+                  <td>—</td>
+                  <td>—</td>
+                  <td><span class="files-active-icon">✓</span></td>
+                  <td><a href="#box-files" class="files-view-link">مشاهده فایل</a></td>
+                  <td>
+                    <div class="files-row-actions">
+                      <button type="button" class="files-icon-btn" title="ویرایش" onclick="toggleFileForm()">✎</button>
+                      <button type="button" class="files-icon-btn" title="حذف" onclick="removeFileRow(this)">🗑</button>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="files-footer-bar">
+            <button type="button" class="files-add-btn" onclick="toggleFileForm()">درج فایل جدید</button>
+          </div>
+
+          <div id="newFileFormPanel" class="files-form-panel" style="display: none;">
+            <div class="grid-3" style="margin-bottom: 12px;">
+              <div class="field">
+                <label for="newFileTitle">عنوان فایل</label>
+                <input id="newFileTitle" type="text" placeholder="مثلاً: دفترچه سوالات زیست">
+              </div>
+              <div class="field">
+                <label for="newFileType">نوع فایل</label>
+                <select id="newFileType">
+                  <option value="سوال">سوال</option>
+                  <option value="پاسخ">پاسخ</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="newFileDuration">زمان نمایش (دقیقه)</label>
+                <input id="newFileDuration" type="number" min="0" value="45">
+              </div>
+              <div class="field">
+                <label for="newFileAccessAt">تاریخ دسترسی</label>
+                <input id="newFileAccessAt" type="text" placeholder="1405/10/04 08:00">
+              </div>
+              <div class="field">
+                <label for="newFileFromQ">از سوال</label>
+                <input id="newFileFromQ" type="number" min="1" placeholder="1">
+              </div>
+              <div class="field">
+                <label for="newFileToQ">تا سوال</label>
+                <input id="newFileToQ" type="number" min="1" placeholder="45">
+              </div>
             </div>
-            <div class="field">
-              <label for="answerKeyFile">فایل پاسخنامه تشریحی</label>
-              <input id="answerKeyFile" type="file" name="answer_key_file" accept=".pdf,.zip">
+
+            <div class="grid-2" style="margin-bottom: 12px;">
+              <div class="field">
+                <label for="questionFile">فایل دفترچه سوالات (ارسال به سرور)</label>
+                <input id="questionFile" type="file" name="question_file" accept=".pdf,.zip">
+              </div>
+              <div class="field">
+                <label for="answerKeyFile">فایل پاسخنامه تشریحی (ارسال به سرور)</label>
+                <input id="answerKeyFile" type="file" name="answer_key_file" accept=".pdf,.zip">
+              </div>
+              <div class="field full">
+                <label for="fileDesc">توضیحات فایل‌ها</label>
+                <input id="fileDesc" type="text" name="file_description" placeholder="مثلاً: دفترچه سوالات زیست‌شناسی + پاسخنامه تشریحی">
+              </div>
             </div>
-            <div class="field full">
-              <label for="fileDesc">توضیحات فایل‌ها</label>
-              <input id="fileDesc" type="text" name="file_description" placeholder="مثلاً: دفترچه سوالات زیست‌شناسی + پاسخنامه تشریحی">
+
+            <div class="actions">
+              <button type="button" class="btn btn-primary" onclick="addFileRowToTable()">افزودن به جدول</button>
+              <button type="button" class="btn" onclick="toggleFileForm()">بستن</button>
             </div>
           </div>
         </section>
@@ -870,6 +1137,60 @@
         countInput.value = String(maxQ);
       }
       buildKeyMatrix();
+    }
+
+    function toggleFileForm() {
+      const panel = document.getElementById("newFileFormPanel");
+      if (!panel) return;
+      panel.style.display = panel.style.display === "none" ? "block" : "none";
+    }
+
+    function reindexFilesTable() {
+      const rows = document.querySelectorAll("#examFilesBody tr");
+      rows.forEach((tr, idx) => {
+        const firstCell = tr.querySelector("td");
+        if (firstCell) firstCell.textContent = String(idx + 1).replace(/\d/g, d => "۰۱۲۳۴۵۶۷۸۹"[d]);
+      });
+    }
+
+    function removeFileRow(btn) {
+      const tr = btn.closest("tr");
+      if (tr) tr.remove();
+      reindexFilesTable();
+    }
+
+    function addFileRowToTable() {
+      const title = (document.getElementById("newFileTitle")?.value || "").trim() || "فایل جدید";
+      const type = document.getElementById("newFileType")?.value || "سوال";
+      const duration = document.getElementById("newFileDuration")?.value || "۰";
+      const accessAt = (document.getElementById("newFileAccessAt")?.value || "").trim() || "—";
+      const fromQ = (document.getElementById("newFileFromQ")?.value || "").trim() || "—";
+      const toQ = (document.getElementById("newFileToQ")?.value || "").trim() || "—";
+
+      const tbody = document.getElementById("examFilesBody");
+      if (!tbody) return;
+
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>—</td>
+        <td>${title}</td>
+        <td>${type}</td>
+        <td>${duration}</td>
+        <td>${accessAt}</td>
+        <td>${fromQ}</td>
+        <td>${toQ}</td>
+        <td><span class="files-active-icon">✓</span></td>
+        <td><a href="#box-files" class="files-view-link">مشاهده فایل</a></td>
+        <td>
+          <div class="files-row-actions">
+            <button type="button" class="files-icon-btn" title="ویرایش" onclick="toggleFileForm()">✎</button>
+            <button type="button" class="files-icon-btn" title="حذف" onclick="removeFileRow(this)">🗑</button>
+          </div>
+        </td>
+      `;
+      tbody.appendChild(tr);
+      reindexFilesTable();
+      toggleFileForm();
     }
 
     document.addEventListener("DOMContentLoaded", () => {
