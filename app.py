@@ -263,6 +263,15 @@ def compute_scoreboard(submissions, coef, base):
     return result, highest_taraaz, n
 
 
+def normalize_phone(raw_phone):
+    trans = str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789")
+    return "".join((raw_phone or "").translate(trans).split())
+
+
+def is_admin_credentials(phone, password):
+    return phone == normalize_phone(ADMIN_PHONE) and password == (ADMIN_PASSWORD or "").strip()
+
+
 @app.route("/", methods=["GET", "POST"])
 def index():
     db = get_db()
@@ -271,7 +280,7 @@ def index():
 
     if request.method == "POST":
         action = (request.form.get("action") or "login").strip()
-        phone = (request.form.get("phone") or "").strip()
+        phone = normalize_phone(request.form.get("phone"))
         password = (request.form.get("password") or "").strip()
 
         if action == "register":
@@ -304,6 +313,11 @@ def index():
                     return redirect(url_for("student_panel"))
         else:
             auth_tab = "login"
+            if is_admin_credentials(phone, password):
+                session.permanent = True
+                session["is_admin"] = True
+                return redirect(url_for("admin"))
+
             student = db.execute("SELECT * FROM students WHERE phone = ?", (phone,)).fetchone()
             if student and student["password_hash"] and check_password_hash(student["password_hash"], password):
                 session.permanent = True
@@ -329,7 +343,7 @@ def student_login():
 
     if request.method == "POST":
         action = (request.form.get("action") or "login").strip()
-        phone = (request.form.get("phone") or "").strip()
+        phone = normalize_phone(request.form.get("phone"))
         password = (request.form.get("password") or "").strip()
 
         if action == "register":
@@ -355,6 +369,11 @@ def student_login():
                 session.permanent = True
                 session["student_phone"] = phone
                 return redirect(url_for("student_panel"))
+
+        if is_admin_credentials(phone, password):
+            session.permanent = True
+            session["is_admin"] = True
+            return redirect(url_for("admin"))
 
         student = db.execute("SELECT * FROM students WHERE phone = ?", (phone,)).fetchone()
         if student and student["password_hash"] and check_password_hash(student["password_hash"], password):
@@ -531,7 +550,7 @@ def exam_view(exam_id):
 
     if request.method == "POST":
         action = request.form.get("action")
-        form_phone = request.form.get("phone", "").strip()
+        form_phone = normalize_phone(request.form.get("phone"))
         if form_phone and not session.get("student_phone"):
             phone = form_phone
             session[f"student_phone_{exam_id}"] = phone
@@ -630,10 +649,9 @@ def admin():
     db = get_db()
 
     if request.method == "POST" and not session.get("is_admin"):
-        if (
-            request.form.get("phone", "").strip() == ADMIN_PHONE
-            and request.form.get("password", "").strip() == ADMIN_PASSWORD
-        ):
+        phone = normalize_phone(request.form.get("phone"))
+        password = (request.form.get("password") or "").strip()
+        if is_admin_credentials(phone, password):
             session.permanent = True
             session["is_admin"] = True
             return redirect(url_for("admin"))
@@ -720,7 +738,7 @@ def admin():
 
         if action == "add_student":
             full_name = request.form.get("full_name", "").strip()
-            phone = request.form.get("phone", "").strip()
+            phone = normalize_phone(request.form.get("phone"))
             grade_track = request.form.get("grade_track", "").strip()
             raw_pass = request.form.get("password", "").strip()
             pw_hash = generate_password_hash(raw_pass) if raw_pass else ""
@@ -749,10 +767,10 @@ def admin():
 
             db.execute("DELETE FROM enrollments WHERE exam_id = ?", (exam_id,))
             if not clear_flag:
-                phones = set(request.form.getlist("invite_phones[]"))
+                phones = {normalize_phone(p) for p in request.form.getlist("invite_phones[]") if normalize_phone(p)}
                 bulk_phones = request.form.get("bulk_phones", "")
                 for token in bulk_phones.replace("،", ",").replace("\n", ",").split(","):
-                    clean = token.strip()
+                    clean = normalize_phone(token)
                     if clean:
                         phones.add(clean)
                         db.execute(
