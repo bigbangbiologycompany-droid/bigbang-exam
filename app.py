@@ -16,6 +16,10 @@ from flask import (
 
 app = Flask(__name__)
 app.secret_key = os.getenv("SECRET_KEY", "dev-secret-change-me")
+app.config["SESSION_COOKIE_HTTPONLY"] = True
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+if os.getenv("SESSION_COOKIE_SECURE", "").lower() in ("1", "true", "yes"):
+    app.config["SESSION_COOKIE_SECURE"] = True
 
 ADMIN_PHONE = os.getenv("ADMIN_PHONE", "09000000000")
 ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "admin123")
@@ -259,42 +263,120 @@ def compute_scoreboard(submissions, coef, base):
     return result, highest_taraaz, n
 
 
-@app.route("/")
+@app.route("/", methods=["GET", "POST"])
 def index():
     db = get_db()
+    error = None
+    auth_tab = "login"
+
+    if request.method == "POST":
+        action = (request.form.get("action") or "login").strip()
+        phone = (request.form.get("phone") or "").strip()
+        password = (request.form.get("password") or "").strip()
+
+        if action == "register":
+            auth_tab = "register"
+            full_name = (request.form.get("full_name") or "").strip()
+            grade_track = (request.form.get("grade_track") or "").strip()
+
+            if not phone or not password:
+                error = "شماره موبایل و رمز عبور الزامی است."
+            else:
+                existing = db.execute("SELECT * FROM students WHERE phone = ?", (phone,)).fetchone()
+                pw_hash = generate_password_hash(password)
+                if existing and existing["password_hash"]:
+                    error = "این شماره موبایل قبلاً ثبت‌نام شده است. از تب ورود استفاده کنید."
+                else:
+                    db.execute(
+                        """
+                        INSERT INTO students (full_name, phone, grade_track, password_hash)
+                        VALUES (?, ?, ?, ?)
+                        ON CONFLICT(phone) DO UPDATE SET
+                            full_name = COALESCE(NULLIF(excluded.full_name, ''), students.full_name),
+                            grade_track = COALESCE(NULLIF(excluded.grade_track, ''), students.grade_track),
+                            password_hash = excluded.password_hash
+                        """,
+                        (full_name, phone, grade_track, pw_hash),
+                    )
+                    db.commit()
+                    session.permanent = True
+                    session["student_phone"] = phone
+                    return redirect(url_for("student_panel"))
+        else:
+            auth_tab = "login"
+            student = db.execute("SELECT * FROM students WHERE phone = ?", (phone,)).fetchone()
+            if student and student["password_hash"] and check_password_hash(student["password_hash"], password):
+                session.permanent = True
+                session["student_phone"] = student["phone"]
+                return redirect(url_for("student_panel"))
+            error = "شماره موبایل یا رمز عبور اشتباه است (یا رمز برای حساب شما تنظیم نشده)."
+
     exams = db.execute("SELECT * FROM exams ORDER BY id DESC").fetchall()
-    return render_template("index.html", exams=exams, logged_in_student=bool(session.get("student_phone")))
+    return render_template(
+        "index.html",
+        exams=exams,
+        error=error,
+        auth_tab=auth_tab,
+        logged_in_student=bool(session.get("student_phone")),
+    )
 
 
 @app.route("/login", methods=["GET", "POST"])
 def student_login():
     db = get_db()
     error = None
+    auth_tab = "login"
 
     if request.method == "POST":
-        phone = request.form.get("phone", "").strip()
-        password = request.form.get("password", "").strip()
+        action = (request.form.get("action") or "login").strip()
+        phone = (request.form.get("phone") or "").strip()
+        password = (request.form.get("password") or "").strip()
+
+        if action == "register":
+            auth_tab = "register"
+            full_name = (request.form.get("full_name") or "").strip()
+            grade_track = (request.form.get("grade_track") or "").strip()
+            existing = db.execute("SELECT * FROM students WHERE phone = ?", (phone,)).fetchone()
+            if existing and existing["password_hash"]:
+                error = "این شماره موبایل قبلاً ثبت‌نام شده است."
+            else:
+                db.execute(
+                    """
+                    INSERT INTO students (full_name, phone, grade_track, password_hash)
+                    VALUES (?, ?, ?, ?)
+                    ON CONFLICT(phone) DO UPDATE SET
+                        full_name = COALESCE(NULLIF(excluded.full_name, ''), students.full_name),
+                        grade_track = COALESCE(NULLIF(excluded.grade_track, ''), students.grade_track),
+                        password_hash = excluded.password_hash
+                    """,
+                    (full_name, phone, grade_track, generate_password_hash(password)),
+                )
+                db.commit()
+                session.permanent = True
+                session["student_phone"] = phone
+                return redirect(url_for("student_panel"))
 
         student = db.execute("SELECT * FROM students WHERE phone = ?", (phone,)).fetchone()
         if student and student["password_hash"] and check_password_hash(student["password_hash"], password):
+            session.permanent = True
             session["student_phone"] = student["phone"]
             return redirect(url_for("student_panel"))
         error = "شماره موبایل یا رمز عبور اشتباه است (یا رمز برای حساب شما تنظیم نشده)."
 
-    return render_template("login.html", error=error)
+    return render_template("login.html", error=error, auth_tab=auth_tab)
 
 
 @app.route("/logout")
 def student_logout():
     session.pop("student_phone", None)
-    return redirect(url_for("student_login"))
+    return redirect(url_for("index"))
 
 
 @app.route("/panel")
 def student_panel():
     phone = session.get("student_phone")
     if not phone:
-        return redirect(url_for("student_login"))
+        return redirect(url_for("index"))
 
     db = get_db()
     student = db.execute("SELECT * FROM students WHERE phone = ?", (phone,)).fetchone()
@@ -373,7 +455,7 @@ def student_panel():
 def panel_enroll_exam(exam_id):
     phone = session.get("student_phone")
     if not phone:
-        return redirect(url_for("student_login"))
+        return redirect(url_for("index"))
 
     db = get_db()
     exam = db.execute("SELECT * FROM exams WHERE id = ?", (exam_id,)).fetchone()
@@ -552,6 +634,7 @@ def admin():
             request.form.get("phone", "").strip() == ADMIN_PHONE
             and request.form.get("password", "").strip() == ADMIN_PASSWORD
         ):
+            session.permanent = True
             session["is_admin"] = True
             return redirect(url_for("admin"))
         return render_template("admin.html", logged_in=False, error="اطلاعات ورود اشتباه است.")
@@ -613,6 +696,18 @@ def admin():
                 ),
             )
             exam_id = cur.lastrowid
+
+            bulk_keys = (f.get("bulk_keys") or "").strip()
+            if bulk_keys:
+                for q_no, opt in parse_answers_map(bulk_keys).items():
+                    db.execute(
+                        """
+                        INSERT INTO exam_keys (exam_id, question_no, correct_option, score_weight)
+                        VALUES (?, ?, ?, 1.0)
+                        ON CONFLICT(exam_id, question_no) DO UPDATE SET correct_option = excluded.correct_option
+                        """,
+                        (exam_id, q_no, opt),
+                    )
 
             q_file = save_exam_file(exam_id, request.files.get("question_file"), "questions")
             a_file = save_exam_file(exam_id, request.files.get("answer_key_file"), "answers")
