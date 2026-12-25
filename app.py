@@ -59,20 +59,27 @@ def init_db():
             question_mode TEXT NOT NULL DEFAULT 'pdf',
             question_file TEXT,
             answer_key_file TEXT,
+            file_description TEXT,
 
             has_negative INTEGER NOT NULL DEFAULT 1,
             neg_ratio INTEGER NOT NULL DEFAULT 3,
             registered_only INTEGER NOT NULL DEFAULT 1,
+            same_grade_only INTEGER NOT NULL DEFAULT 0,
             absent_access INTEGER NOT NULL DEFAULT 1,
+            allow_edit_before_report INTEGER NOT NULL DEFAULT 0,
             show_answer_after INTEGER NOT NULL DEFAULT 1,
+            in_person_exam INTEGER NOT NULL DEFAULT 0,
 
             start_at TEXT,
             end_at TEXT,
             answer_release_at TEXT,
 
             show_participants_count INTEGER NOT NULL DEFAULT 1,
+            show_total_score INTEGER NOT NULL DEFAULT 1,
             show_highest_taraaz INTEGER NOT NULL DEFAULT 1,
             show_rank INTEGER NOT NULL DEFAULT 1,
+            show_top_ranks INTEGER NOT NULL DEFAULT 1,
+            top_ranks_count INTEGER NOT NULL DEFAULT 100,
             taraaz_coef INTEGER NOT NULL DEFAULT 1000,
             taraaz_base INTEGER NOT NULL DEFAULT 5000,
 
@@ -114,9 +121,16 @@ def init_db():
         );
         """
     )
+    ensure_column(db, "exams", "file_description", "TEXT")
     ensure_column(db, "exams", "answer_key_file", "TEXT")
+    ensure_column(db, "exams", "same_grade_only", "INTEGER NOT NULL DEFAULT 0")
+    ensure_column(db, "exams", "allow_edit_before_report", "INTEGER NOT NULL DEFAULT 0")
+    ensure_column(db, "exams", "in_person_exam", "INTEGER NOT NULL DEFAULT 0")
     ensure_column(db, "exams", "answer_release_at", "TEXT")
+    ensure_column(db, "exams", "show_total_score", "INTEGER NOT NULL DEFAULT 1")
     ensure_column(db, "exams", "show_highest_taraaz", "INTEGER NOT NULL DEFAULT 1")
+    ensure_column(db, "exams", "show_top_ranks", "INTEGER NOT NULL DEFAULT 1")
+    ensure_column(db, "exams", "top_ranks_count", "INTEGER NOT NULL DEFAULT 100")
     ensure_column(db, "students", "password_hash", "TEXT NOT NULL DEFAULT ''")
     db.commit()
 
@@ -182,7 +196,7 @@ def parse_answers_map(raw_text):
                 if q_str.strip().isdigit() and opt_str.strip().isdigit():
                     result[int(q_str.strip())] = int(opt_str.strip())
     else:
-        digits = [int(ch) for ch in (raw_text or "") if ch in "1234"]
+        digits = [int(ch) for ch in (raw_text or "") if ch in "12345"]
         for idx, opt in enumerate(digits, start=1):
             result[idx] = opt
     return result
@@ -454,7 +468,7 @@ def exam_view(exam_id):
             if not error:
                 sheet_parts = []
                 for key, val in request.form.items():
-                    if key.startswith("ans_") and val in ("1", "2", "3", "4"):
+                    if key.startswith("ans_") and val in ("1", "2", "3", "4", "5"):
                         q_num = key.replace("ans_", "", 1)
                         if q_num.isdigit():
                             sheet_parts.append(f"{q_num}:{val}")
@@ -464,10 +478,7 @@ def exam_view(exam_id):
                     answers = ",".join(sheet_parts)
 
                 auto_score, grade_stats = grade_submission(db, exam, answers)
-                if auto_score is not None:
-                    final_score = auto_score
-                else:
-                    final_score = float(request.form.get("self_score", 0) or 0)
+                final_score = auto_score if auto_score is not None else float(request.form.get("self_score", 0) or 0)
 
                 db.execute(
                     """
@@ -557,15 +568,20 @@ def admin():
 
         if action == "create_exam":
             f = request.form
+            report_mode = f.get("report_access_mode", "scheduled")
+            release_at = None if report_mode == "immediate" else (f.get("answer_release_at", "").strip() or None)
+
             cur = db.execute(
                 """
                 INSERT INTO exams (
-                    title, price, question_mode, question_file, answer_key_file,
-                    has_negative, neg_ratio, registered_only, absent_access, show_answer_after,
+                    title, price, question_mode, question_file, answer_key_file, file_description,
+                    has_negative, neg_ratio, registered_only, same_grade_only, absent_access,
+                    allow_edit_before_report, show_answer_after, in_person_exam,
                     start_at, end_at, answer_release_at,
-                    show_participants_count, show_highest_taraaz, show_rank,
+                    show_participants_count, show_total_score, show_highest_taraaz,
+                    show_rank, show_top_ranks, top_ranks_count,
                     taraaz_coef, taraaz_base, created_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     f.get("title", "").strip(),
@@ -573,17 +589,24 @@ def admin():
                     f.get("question_mode", "pdf"),
                     None,
                     None,
+                    f.get("file_description", "").strip() or None,
                     1 if f.get("has_negative") else 0,
                     int(f.get("neg_ratio", 3) or 3),
                     1 if f.get("registered_only") else 0,
+                    1 if f.get("same_grade_only") else 0,
                     1 if f.get("absent_access") else 0,
+                    1 if f.get("allow_edit_before_report") else 0,
                     1 if f.get("show_answer_after") else 0,
+                    1 if f.get("in_person_exam") else 0,
                     f.get("start_at", "").strip() or None,
                     f.get("end_at", "").strip() or None,
-                    f.get("answer_release_at", "").strip() or None,
+                    release_at,
                     1 if f.get("show_participants_count") else 0,
+                    1 if f.get("show_total_score") else 0,
                     1 if f.get("show_highest_taraaz") else 0,
                     1 if f.get("show_rank") else 0,
+                    1 if f.get("show_top_ranks") else 0,
+                    int(f.get("top_ranks_count", 100) or 100),
                     int(f.get("taraaz_coef", 1000) or 1000),
                     int(f.get("taraaz_base", 5000) or 5000),
                     datetime.utcnow().isoformat(),
@@ -627,24 +650,25 @@ def admin():
 
         if action == "invite_students":
             exam_id = int(request.form["exam_id"])
-            phones = set(request.form.getlist("invite_phones[]"))
-
-            bulk_phones = request.form.get("bulk_phones", "")
-            for token in bulk_phones.replace("،", ",").replace("\n", ",").split(","):
-                clean = token.strip()
-                if clean:
-                    phones.add(clean)
-                    db.execute(
-                        "INSERT OR IGNORE INTO students (full_name, phone, grade_track, password_hash) VALUES ('', ?, '', '')",
-                        (clean,),
-                    )
+            clear_flag = request.form.get("clear_invited") == "1"
 
             db.execute("DELETE FROM enrollments WHERE exam_id = ?", (exam_id,))
-            for phone in phones:
-                db.execute(
-                    "INSERT OR IGNORE INTO enrollments (exam_id, phone) VALUES (?, ?)",
-                    (exam_id, phone),
-                )
+            if not clear_flag:
+                phones = set(request.form.getlist("invite_phones[]"))
+                bulk_phones = request.form.get("bulk_phones", "")
+                for token in bulk_phones.replace("،", ",").replace("\n", ",").split(","):
+                    clean = token.strip()
+                    if clean:
+                        phones.add(clean)
+                        db.execute(
+                            "INSERT OR IGNORE INTO students (full_name, phone, grade_track, password_hash) VALUES ('', ?, '', '')",
+                            (clean,),
+                        )
+                for phone in phones:
+                    db.execute(
+                        "INSERT OR IGNORE INTO enrollments (exam_id, phone) VALUES (?, ?)",
+                        (exam_id, phone),
+                    )
             db.commit()
             return redirect(url_for("admin", invite_exam_id=exam_id))
 
@@ -694,16 +718,6 @@ def edit_exam(exam_id):
                         "INSERT INTO exam_keys (exam_id, question_no, correct_option, score_weight) VALUES (?, ?, ?, 1.0)",
                         (exam_id, q_no, opt),
                     )
-            else:
-                q_nos = f.getlist("q_no[]")
-                q_opts = f.getlist("q_opt[]")
-                q_weights = f.getlist("q_weight[]")
-                for no_s, opt_s, w_s in zip(q_nos, q_opts, q_weights):
-                    if no_s.isdigit() and opt_s in ("1", "2", "3", "4"):
-                        db.execute(
-                            "INSERT INTO exam_keys (exam_id, question_no, correct_option, score_weight) VALUES (?, ?, ?, ?)",
-                            (exam_id, int(no_s), int(opt_s), float(w_s or 1.0)),
-                        )
 
             subs = db.execute("SELECT id, answers FROM submissions WHERE exam_id = ?", (exam_id,)).fetchall()
             for s in subs:
@@ -736,11 +750,13 @@ def edit_exam(exam_id):
                 delete_exam_file(exam_id, exam["answer_key_file"])
             a_file = new_a or exam["answer_key_file"]
 
+        file_desc = f.get("file_description", "").strip() or exam["file_description"]
+
         db.execute(
             """
             UPDATE exams SET
                 title = ?, price = ?, question_mode = ?,
-                question_file = ?, answer_key_file = ?,
+                question_file = ?, answer_key_file = ?, file_description = ?,
                 has_negative = ?, neg_ratio = ?, registered_only = ?,
                 absent_access = ?, show_answer_after = ?,
                 start_at = ?, end_at = ?, answer_release_at = ?,
@@ -754,6 +770,7 @@ def edit_exam(exam_id):
                 f.get("question_mode", "pdf"),
                 q_file,
                 a_file,
+                file_desc,
                 1 if f.get("has_negative") else 0,
                 int(f.get("neg_ratio", 3) or 3),
                 1 if f.get("registered_only") else 0,
