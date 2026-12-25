@@ -69,14 +69,16 @@
       overflow: hidden;
       flex-shrink: 0;
       border: 2px solid #d8b4fe;
-      box-shadow: 0 6px 18px rgba(109, 40, 217, 0.14);
-      background: #120b29;
+      box-shadow: 0 8px 20px rgba(109, 40, 217, 0.18);
+      background: #0b0718;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
-    .bb-logo-img {
+    .bb-logo-svg {
       width: 100%;
       height: 100%;
-      object-fit: cover;
       display: block;
     }
 
@@ -116,6 +118,7 @@
       height: 8px;
       border-radius: 50%;
       background: #10b981;
+      box-shadow: 0 0 8px rgba(16, 185, 129, 0.8);
     }
 
     .bb-auth-tabs {
@@ -200,12 +203,33 @@
 <body>
   <div class="bb-auth-card">
     <div class="bb-login-brand">
-      <div class="bb-logo-wrap">
-        <img
-          src="/static/images/photo_2026-08-14_17-16-28.jpg"
-          alt="لوگوی بیگ بنگ زیست"
-          class="bb-logo-img"
-        >
+      <div class="bb-logo-wrap" aria-label="لوگوی بیگ بنگ زیست">
+        <svg class="bb-logo-svg" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="bbSpace" cx="50%" cy="45%" r="60%">
+              <stop offset="0%" stop-color="#4c1d95" />
+              <stop offset="65%" stop-color="#190c36" />
+              <stop offset="100%" stop-color="#070412" />
+            </radialGradient>
+            <linearGradient id="bbRing" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#38bdf8" />
+              <stop offset="50%" stop-color="#a855f7" />
+              <stop offset="100%" stop-color="#34d399" />
+            </linearGradient>
+          </defs>
+
+          <circle cx="60" cy="60" r="58" fill="url(#bbSpace)" stroke="url(#bbRing)" stroke-width="4" />
+          <ellipse cx="60" cy="60" rx="42" ry="16" transform="rotate(-24 60 60)" fill="none" stroke="#c084fc" stroke-width="1.6" stroke-dasharray="4 3" opacity="0.85" />
+          <ellipse cx="60" cy="60" rx="42" ry="16" transform="rotate(24 60 60)" fill="none" stroke="#34d399" stroke-width="1.6" opacity="0.7" />
+
+          <circle cx="23" cy="43" r="3.2" fill="#34d399" />
+          <circle cx="96" cy="76" r="3.2" fill="#38bdf8" />
+          <circle cx="60" cy="18" r="2.5" fill="#f472b6" />
+
+          <text x="60" y="54" text-anchor="middle" fill="#ffffff" font-size="20" font-weight="900" font-family="Vazirmatn, sans-serif">BIG</text>
+          <text x="60" y="75" text-anchor="middle" fill="#e9d5ff" font-size="18" font-weight="900" font-family="Vazirmatn, sans-serif">BANG</text>
+          <text x="60" y="92" text-anchor="middle" fill="#34d399" font-size="9.5" font-weight="800" letter-spacing="1.6" font-family="Vazirmatn, sans-serif">BIOLOGY</text>
+        </svg>
       </div>
 
       <div class="bb-brand-text">
