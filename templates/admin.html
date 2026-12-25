@@ -366,22 +366,15 @@
       </header>
 
       <div id="builder">
-        <form method="post" enctype="multipart/form-data">
+        <form method="post">
           <input type="hidden" name="action" value="create_exam">
+          <input type="hidden" name="question_mode" value="pdf">
 
           <section>
-            <h2>اطلاعات پایه و فایل‌ها</h2>
+            <h2>اطلاعات پایه</h2>
             <div class="row">
-              <input name="title" placeholder="عنوان آزمون" required style="flex:2; min-width:220px;">
+              <input name="title" placeholder="عنوان آزمون" required style="flex:2; min-width:240px;">
               <input name="price" type="number" value="0" placeholder="هزینه آزمون (تومان)" style="width:190px;">
-            </div>
-            <div class="row">
-              <select name="question_mode">
-                <option value="pdf">فایل PDF</option>
-                <option value="zip">فایل ZIP</option>
-              </select>
-              <label>فایل سوال: <input type="file" name="question_file" accept=".pdf,.zip"></label>
-              <label>فایل پاسخنامه: <input type="file" name="answer_key_file" accept=".pdf,.zip"></label>
             </div>
           </section>
 
