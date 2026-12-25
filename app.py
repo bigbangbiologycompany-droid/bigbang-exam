@@ -31,12 +31,14 @@ def resolve_db_path() -> Path:
     raw_db = (os.environ.get("DB_PATH") or "").strip()
     if raw_db:
         p = Path(raw_db)
-        if p.suffix == ".db":
-            return p
-        return p / "exam.db"
+        return p if p.suffix == ".db" else p / "exam.db"
     raw_data_dir = (os.environ.get("DATA_DIR") or "").strip()
     if raw_data_dir:
         return Path(raw_data_dir) / "exam.db"
+    # بدون Volume: /tmp پایدارتر از پوشه کد در کانتینرهای موقت است
+    tmp_dir = Path("/tmp/bigbang_data")
+    if tmp_dir.parent.exists():
+        return tmp_dir / "exam.db"
     return BASE_DIR / "data" / "exam.db"
 
 
@@ -50,7 +52,7 @@ app.config["SESSION_COOKIE_HTTPONLY"] = True
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 app.config["SESSION_COOKIE_SECURE"] = False
 app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(days=7)
-app.config["MAX_CONTENT_LENGTH"] = 50 * 1024 * 1024  # 50 MB
+app.config["MAX_CONTENT_LENGTH"] = 25 * 1024 * 1024  # 25 MB برای جلوگیری از پریدن رم در آپلود
 
 ADMIN_PHONE = os.environ.get("ADMIN_PHONE", "09000000000")
 ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "admin123")
@@ -91,7 +93,7 @@ def get_db() -> sqlite3.Connection:
     if "db" not in g:
         DB_PATH.parent.mkdir(parents=True, exist_ok=True)
         UPLOAD_ROOT.mkdir(parents=True, exist_ok=True)
-        conn = sqlite3.connect(str(DB_PATH))
+        conn = sqlite3.connect(str(DB_PATH), timeout=30)
         conn.row_factory = sqlite3.Row
         g.db = conn
     return g.db
@@ -107,7 +109,7 @@ def close_db(exception=None):
 def init_db() -> None:
     DB_PATH.parent.mkdir(parents=True, exist_ok=True)
     UPLOAD_ROOT.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(str(DB_PATH))
+    conn = sqlite3.connect(str(DB_PATH), timeout=30)
     conn.execute(
         """
         CREATE TABLE IF NOT EXISTS students (
@@ -201,12 +203,15 @@ def save_exam_upload(file_storage, exam_id: int, prefix: str) -> str:
     ext = Path(file_storage.filename).suffix.lower()
     if ext not in ALLOWED_EXAM_EXTS:
         return ""
-    safe_name = secure_filename(f"exam_{exam_id}_{prefix}{ext}")
-    exam_dir = UPLOAD_ROOT / f"exam_{exam_id}"
-    exam_dir.mkdir(parents=True, exist_ok=True)
-    target = exam_dir / safe_name
-    file_storage.save(str(target))
-    return f"exam_{exam_id}/{safe_name}"
+    try:
+        safe_name = secure_filename(f"exam_{exam_id}_{prefix}{ext}")
+        exam_dir = UPLOAD_ROOT / f"exam_{exam_id}"
+        exam_dir.mkdir(parents=True, exist_ok=True)
+        target = exam_dir / safe_name
+        file_storage.save(str(target))
+        return f"exam_{exam_id}/{safe_name}"
+    except Exception:
+        return ""
 
 
 def is_admin_logged_in() -> bool:
