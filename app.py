@@ -3,6 +3,7 @@ import io
 import os
 import re
 import sqlite3
+from datetime import timedelta
 from pathlib import Path
 from flask import (
     Flask,
@@ -24,14 +25,31 @@ app = Flask(__name__)
 app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1, x_prefix=1)
 
 BASE_DIR = Path(__file__).resolve().parent
-DATA_DIR = Path(os.environ.get("DB_PATH", str(BASE_DIR / "data" / "exam.db"))).parent
-DB_PATH = Path(os.environ.get("DB_PATH", str(DATA_DIR / "exam.db")))
-UPLOAD_ROOT = Path(os.environ.get("UPLOAD_ROOT", str(DATA_DIR / "uploads")))
+
+
+def resolve_db_path() -> Path:
+    raw_db = (os.environ.get("DB_PATH") or "").strip()
+    if raw_db:
+        p = Path(raw_db)
+        if p.suffix == ".db":
+            return p
+        return p / "exam.db"
+    raw_data_dir = (os.environ.get("DATA_DIR") or "").strip()
+    if raw_data_dir:
+        return Path(raw_data_dir) / "exam.db"
+    return BASE_DIR / "data" / "exam.db"
+
+
+DB_PATH = resolve_db_path()
+DATA_DIR = DB_PATH.parent
+UPLOAD_ROOT = Path((os.environ.get("UPLOAD_ROOT") or str(DATA_DIR / "uploads")).strip())
 
 app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "bigbang-biology-dev-secret-key")
+app.config["SESSION_COOKIE_NAME"] = "bigbang_session"
 app.config["SESSION_COOKIE_HTTPONLY"] = True
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 app.config["SESSION_COOKIE_SECURE"] = False
+app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(days=7)
 app.config["MAX_CONTENT_LENGTH"] = 50 * 1024 * 1024  # 50 MB
 
 ADMIN_PHONE = os.environ.get("ADMIN_PHONE", "09000000000")
