@@ -21,7 +21,7 @@
       --shadow: 0 12px 30px rgba(49, 27, 146, 0.08);
     }
 
-    * { box-sizing: border-box; }
+    *, *::before, *::after { box-sizing: border-box; }
 
     body {
       margin: 0;
@@ -261,18 +261,6 @@
     .q24-sub-title { margin: 0 0 12px; font-size: 0.96rem; font-weight: 800; color: #2e1065; }
     .radio-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
 
-    .check-item {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 10px 12px;
-      border-radius: 12px;
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-      font-size: 0.88rem;
-      font-weight: 600;
-    }
-
     .files-card {
       background: #ffffff;
       border: 1px solid #e5e7eb;
@@ -308,17 +296,11 @@
     .invite-notes { list-style: none; margin: 0 0 22px; padding: 0; display: flex; flex-direction: column; gap: 8px; font-size: 0.9rem; color: #374151; }
     .invite-notes li { display: flex; align-items: center; gap: 8px; }
     .invite-check { color: #c084fc; font-weight: 900; }
-    .invite-warn { color: #dc2626; font-weight: 800; }
     .invite-row { display: grid; grid-template-columns: 1fr 165px; align-items: center; gap: 18px; padding: 12px 0; }
     @media (max-width: 780px) { .invite-row { grid-template-columns: 1fr; } }
     .invite-radio-label { display: inline-flex; align-items: center; justify-content: flex-end; gap: 10px; font-weight: 700; color: #111827; cursor: pointer; font-size: 0.95rem; }
     .invite-radio-label input[type="radio"] { accent-color: #dc2626; width: 17px; height: 17px; cursor: pointer; }
-    .invite-excel-box { display: flex; flex-direction: column; align-items: center; gap: 8px; }
     .invite-upload-btn { display: inline-flex; align-items: center; gap: 8px; background: #0ea5e9; color: #fff; border-radius: 10px; padding: 10px 18px; font-weight: 700; font-size: 0.9rem; cursor: pointer; border: none; }
-    .invite-select-group { display: grid; grid-template-columns: 115px 1fr 1fr; gap: 10px; align-items: center; }
-    @media (max-width: 780px) { .invite-select-group { grid-template-columns: 1fr; } }
-    .invite-pick-btn { border: 1px solid #bae6fd; background: #f0f9ff; color: #0284c7; border-radius: 10px; padding: 10px 12px; font-family: inherit; font-weight: 700; cursor: pointer; white-space: nowrap; }
-    .invite-search-input { width: 100%; padding: 11px 14px; border-radius: 10px; border: 1px solid #e5e7eb; background: #f9fafb; font-family: inherit; }
     .invite-bottom-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
     .invite-delete-btn { background: #ef4444; color: #fff; border: none; border-radius: 10px; padding: 11px 22px; font-family: inherit; font-weight: 700; cursor: pointer; }
     .invite-save-btn { background: #7e22ce; color: #fff; border: none; border-radius: 10px; padding: 11px 26px; font-family: inherit; font-weight: 700; cursor: pointer; }
@@ -350,7 +332,7 @@
       <div class="card login-box">
         <div class="card-head"><h1 class="card-title"><span class="step-num">A</span>ورود ادمین</h1></div>
         {% if error %}<div class="alert-error">{{ error }}</div>{% endif %}
-        <form method="post" class="grid-2" style="grid-template-columns: 1fr;">
+        <form method="post" action="{{ url_for('admin') }}" class="grid-2" style="grid-template-columns: 1fr;">
           <div class="field">
             <label for="adminPhone">شماره موبایل ادمین</label>
             <input id="adminPhone" type="text" name="phone" placeholder="09000000000" required>
@@ -410,7 +392,7 @@
         <a class="step-chip" href="#box-invite">۶. دعوت به آزمون</a>
       </nav>
 
-      <form method="post" enctype="multipart/form-data">
+      <form method="post" action="{{ url_for('admin') }}" enctype="multipart/form-data">
         <input type="hidden" name="action" value="create_exam">
         <input type="hidden" name="price" value="0">
 
@@ -506,55 +488,13 @@
             <h2 class="files-title"><span class="files-step">۴</span><span>بارگذاری فایل‌های آزمون</span></h2>
           </div>
           <ul class="files-notes">
-            <li><span class="files-check">✓</span><span>کاربر گرامی، زمان ثبت فایل سوال مدت زمان نمایش هر فایل را اینگونه تعیین کنید: درصورتی که آزمون شما یک فایل سوال دارد زمان نمایش آن برابر با زمان کل آزمون و در حالت چند دفترچه‌ای مجموع زمان همه فایل سوالات باید برابر با زمان آزمون باشد.</span></li>
-            <li><span class="files-check">✓</span><span>فایل‌ها با ترتیب ثبت نمایش داده می‌شوند.</span></li>
-            <li><span class="files-check">✓</span><span>در حالت چند دفترچه‌ای و با نوع برگزاری شناور تنظیمات تایمر باید روی گزینه «عدم توقف تایمر در صورت خروج از پنل آزمون» قرار گیرد.</span></li>
-            <li><span class="files-check">✓</span><span>در حالت چند دفترچه‌ای در زمان ثبت یا ویرایش هر فایل سوال، رنج سوالات (مقادیر از سوال و تا سوال) را مشخص کنید.</span></li>
-            <li><span class="files-check">✓</span><span>فایل‌های آپلود شده <span class="files-limit-red">حداکثر تا یک سال</span> بر روی سرور نگهداری می‌شود. لطفاً در صورت نیاز، از نسخه‌ای از فایل‌ها در سیستم شخصی‌تان نگهداری کنید.</span></li>
+            <li><span class="files-check">✓</span><span>فایل‌های آپلود شده <span class="files-limit-red">حداکثر تا یک سال</span> بر روی سرور نگهداری می‌شود.</span></li>
           </ul>
-          <div class="files-table-wrap">
-            <table class="files-table" id="examFilesTable">
-              <thead>
-                <tr>
-                  <th>ردیف</th><th>عنوان فایل</th><th>نوع فایل</th><th>زمان نمایش (دقیقه)</th>
-                  <th>تاریخ دسترسی</th><th>از سوال</th><th>تا سوال</th><th>فعال</th>
-                  <th>مشاهده فایل</th><th>عملیات</th>
-                </tr>
-              </thead>
-              <tbody id="examFilesBody">
-                <tr data-file-row="1">
-                  <td>۱</td><td>سوال</td><td>سوال</td><td>۴۵</td><td>—</td><td>۱</td><td>۴۵</td>
-                  <td><span class="files-active-icon">✓</span></td>
-                  <td><a href="#box-files" class="files-view-link">مشاهده فایل</a></td>
-                  <td><div class="files-row-actions"><button type="button" class="files-icon-btn" title="ویرایش" onclick="toggleFileForm()">✎</button><button type="button" class="files-icon-btn" title="حذف" onclick="removeFileRow(this)">🗑</button></div></td>
-                </tr>
-                <tr data-file-row="2">
-                  <td>۲</td><td>پاسخ</td><td>پاسخ</td><td>۰</td><td>۱۴۰۵/۱۰/۰۴ ۸:۰۰</td><td>—</td><td>—</td>
-                  <td><span class="files-active-icon">✓</span></td>
-                  <td><a href="#box-files" class="files-view-link">مشاهده فایل</a></td>
-                  <td><div class="files-row-actions"><button type="button" class="files-icon-btn" title="ویرایش" onclick="toggleFileForm()">✎</button><button type="button" class="files-icon-btn" title="حذف" onclick="removeFileRow(this)">🗑</button></div></td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-          <div class="files-footer-bar"><button type="button" class="files-add-btn" onclick="toggleFileForm()">درج فایل جدید</button></div>
-          <div id="newFileFormPanel" class="files-form-panel" style="display: none;">
-            <div class="grid-3" style="margin-bottom: 12px;">
-              <div class="field"><label for="newFileTitle">عنوان فایل</label><input id="newFileTitle" type="text" placeholder="مثلاً: دفترچه سوالات زیست"></div>
-              <div class="field"><label for="newFileType">نوع فایل</label><select id="newFileType"><option value="سوال">سوال</option><option value="پاسخ">پاسخ</option></select></div>
-              <div class="field"><label for="newFileDuration">زمان نمایش (دقیقه)</label><input id="newFileDuration" type="number" min="0" value="45"></div>
-              <div class="field"><label for="newFileAccessAt">تاریخ دسترسی</label><input id="newFileAccessAt" type="text" placeholder="1405/10/04 08:00"></div>
-              <div class="field"><label for="newFileFromQ">از سوال</label><input id="newFileFromQ" type="number" min="1" placeholder="1"></div>
-              <div class="field"><label for="newFileToQ">تا سوال</label><input id="newFileToQ" type="number" min="1" placeholder="45"></div>
-            </div>
+          <div id="newFileFormPanel" class="files-form-panel">
             <div class="grid-2" style="margin-bottom: 12px;">
               <div class="field"><label for="questionFile">فایل دفترچه سوالات (ارسال به سرور)</label><input id="questionFile" type="file" name="question_file" accept=".pdf,.zip"></div>
               <div class="field"><label for="answerKeyFile">فایل پاسخنامه تشریحی (ارسال به سرور)</label><input id="answerKeyFile" type="file" name="answer_key_file" accept=".pdf,.zip"></div>
               <div class="field full"><label for="fileDesc">توضیحات فایل‌ها</label><input id="fileDesc" type="text" name="file_description" placeholder="مثلاً: دفترچه سوالات زیست‌شناسی + پاسخنامه تشریحی"></div>
-            </div>
-            <div class="actions">
-              <button type="button" class="btn btn-primary" onclick="addFileRowToTable()">افزودن به جدول</button>
-              <button type="button" class="btn" onclick="toggleFileForm()">بستن</button>
             </div>
           </div>
         </section>
@@ -590,71 +530,32 @@
       {% if exams %}
       <section id="box-invite" class="invite-card">
         <div class="invite-top-head">
-          <button type="button" class="invite-help-btn" title="راهنما" onclick="alert('می‌توانید از طریق فایل CSV/اکسل، انتخاب کلاس، انتخاب پایه یا جستجوی دانش‌آموز مدعوین را ثبت کنید.')">?</button>
-          <h2 class="invite-title">دعوت به آزمون</h2>
+          <h2 class="invite-title">دعوت دانش‌آموزان به آزمون</h2>
+          <button type="button" class="invite-help-btn" title="راهنما" onclick="alert('می‌توانید از طریق فایل CSV/TXT یا لیست شماره‌ها مدعوین را ثبت کنید.')">?</button>
         </div>
-        <ul class="invite-notes">
-          <li><span class="invite-check">✓</span><span>درصورتی که مایل هستید این آزمون به لیست آزمون‌های دانش‌آموزان انتخابی شما اضافه شود از طریق یکی از گزینه‌های زیر آن‌ها را به آزمون دعوت کنید</span></li>
-          <li><span class="invite-check">✓</span><span><span class="invite-warn">برای جلوگیری از هرگونه اختلال در برگزاری آزمون، لازم است به تعداد مدعوین، اعتبار برگزاری داشته باشید.</span></span></li>
-        </ul>
-        <form method="post" enctype="multipart/form-data">
+        <form method="post" action="{{ url_for('admin') }}" enctype="multipart/form-data">
           <input type="hidden" name="action" value="invite_students">
-          <div class="field" style="margin-bottom: 14px;">
-            <label for="inviteExam">انتخاب آزمون ({{ enrolled_map.get(selected_invite_exam_id, [])|length }} دعوت‌شده)</label>
-            <select id="inviteExam" name="exam_id" onchange="location.href='?invite_exam_id=' + this.value">
-              {% for e in exams %}
-                <option value="{{ e['id'] }}" {% if e['id'] == selected_invite_exam_id %}selected{% endif %}>{{ e['title'] }} (#{{ e['id'] }})</option>
-              {% endfor %}
-            </select>
-          </div>
-          {% set current_invited = enrolled_map.get(selected_invite_exam_id, []) %}
-          <div class="invite-row">
-            <div class="invite-excel-box">
-              <label class="invite-upload-btn" for="inviteFileInput"><span>بارگذاری مدعوین</span></label>
-              <input id="inviteFileInput" type="file" name="invite_file" accept=".csv,.txt,.xlsx" style="display:none;" onchange="updateInviteFileName(this)">
-              <small id="inviteFileName" class="brand-sub">فایل CSV / اکسل انتخاب نشده</small>
-            </div>
-            <label class="invite-radio-label"><span>بارگذاری فایل اکسل</span><input type="radio" name="invite_mode" value="excel" checked onchange="toggleInviteMode()"></label>
-          </div>
-          <div class="invite-row">
-            <div class="invite-select-group">
-              <button type="button" class="invite-pick-btn" onclick="applyClassInvite()">✓ انتخاب</button>
-              <select id="inviteClassSelect"><option value="">انتخاب کلاس</option><option value="زیست پایه دهم">زیست پایه دهم</option><option value="زیست پایه یازدهم">زیست پایه یازدهم</option><option value="زیست جامع کنکور">زیست جامع کنکور</option></select>
-              <select id="inviteSchoolSelect"><option value="">انتخاب مدرسه</option><option value="بیگ بنگ زیست">بیگ بنگ زیست</option></select>
-            </div>
-            <label class="invite-radio-label"><span>انتخاب کلاس</span><input type="radio" name="invite_mode" value="class" onchange="toggleInviteMode()"></label>
-          </div>
-          <div class="invite-row">
-            <div class="invite-select-group">
-              <button type="button" class="invite-pick-btn" onclick="applyGradeInvite()">✓ انتخاب</button>
-              <select id="inviteGradeClassSelect"><option value="">کلاس</option><option value="الف">الف</option><option value="ب">ب</option></select>
-              <select id="inviteGradeSelect"><option value="">انتخاب کنید</option><option value="دهم">دهم</option><option value="یازدهم">یازدهم</option><option value="دوازدهم">دوازدهم</option></select>
-            </div>
-            <label class="invite-radio-label"><span>انتخاب پایه</span><input type="radio" name="invite_mode" value="grade" onchange="toggleInviteMode()"></label>
-          </div>
-          <div class="invite-row">
-            <div><input id="inviteStudentSearch" type="text" class="invite-search-input" placeholder="جستجو..." oninput="filterInviteStudents()"></div>
-            <label class="invite-radio-label"><span>انتخاب دانش‌آموز</span><input type="radio" name="invite_mode" value="students" onchange="toggleInviteMode()"></label>
-          </div>
-          <div id="inviteStudentsPanel" style="margin-top: 8px;">
-            {% if students %}
-              <div class="students-list" id="inviteStudentsList">
-                {% for s in students %}
-                  <label class="check-item invite-student-item" data-search="{{ (s['full_name'] or '') ~ ' ' ~ (s['phone'] or '') ~ ' ' ~ (s['grade_track'] or '') }}" style="margin:0;">
-                    <input type="checkbox" name="invite_phones[]" value="{{ s['phone'] }}" {% if s['phone'] in current_invited %}checked{% endif %}>
-                    <span>{{ s['full_name'] or 'بدون نام' }} — {{ s['phone'] }}</span>
-                  </label>
-                {% endfor %}
-              </div>
-            {% endif %}
+          <div class="grid-2" style="margin-bottom: 14px;">
             <div class="field">
-              <label for="bulkPhones">افزودن گروهی شماره‌ها (با کاما یا خط جدید)</label>
-              <textarea id="bulkPhones" name="bulk_phones" placeholder="09120000000, 09130000000"></textarea>
+              <label for="inviteExamSelect">انتخاب آزمون</label>
+              <select id="inviteExamSelect" name="exam_id">
+                {% for e in exams %}
+                  <option value="{{ e['id'] }}" {% if selected_invite_exam_id == e['id'] %}selected{% endif %}>#{{ e['id'] }} - {{ e['title'] }}</option>
+                {% endfor %}
+              </select>
             </div>
+            <div class="field">
+              <label for="inviteFile">فایل CSV / TXT شماره‌ها</label>
+              <input id="inviteFile" type="file" name="invite_file" accept=".csv,.txt">
+            </div>
+          </div>
+          <div class="field">
+            <label for="bulkPhones">شماره موبایل‌ها (هر خط یا با کاما)</label>
+            <textarea id="bulkPhones" name="bulk_phones" placeholder="09120000000, 09350000000"></textarea>
           </div>
           <div class="invite-bottom-actions">
-            <button type="submit" name="clear_invited" value="1" class="invite-delete-btn">حذف مدعوین فعلی</button>
-            <button type="submit" class="invite-save-btn">ثبت</button>
+            <button type="submit" name="clear_invited" value="1" class="invite-delete-btn">پاک‌سازی مدعوین</button>
+            <button type="submit" class="invite-save-btn">ثبت لیست دعوت</button>
           </div>
         </form>
       </section>
@@ -662,212 +563,77 @@
 
       <section class="card">
         <div class="card-head">
-          <h2 class="card-title"><span class="step-num">+</span>افزودن یا بروزرسانی دانش‌آموز</h2>
+          <h2 class="card-title"><span class="step-num">+</span>افزودن / بروزرسانی دانش‌آموز</h2>
           <div class="actions">
             <a class="btn" href="{{ url_for('export_students_csv') }}">خروجی CSV</a>
-            <a class="btn" href="{{ url_for('student_panel') }}" target="_blank" rel="noopener noreferrer">باز کردن پنل دانش‌آموز</a>
           </div>
         </div>
-        <form method="post" class="grid-2">
+        <form method="post" action="{{ url_for('admin') }}" class="grid-3">
           <input type="hidden" name="action" value="add_student">
-          <div class="field"><label>نام و نام خانوادگی</label><input type="text" name="full_name" placeholder="نام و نام خانوادگی"></div>
-          <div class="field"><label>شماره موبایل</label><input type="text" name="phone" placeholder="0912..." required></div>
-          <div class="field"><label>پایه / رشته</label><input type="text" name="grade_track" placeholder="دوازدهم تجربی"></div>
-          <div class="field"><label>رمز عبور (اختیاری)</label><input type="password" name="password" placeholder="رمز عبور"></div>
-          <div class="full"><button type="submit" class="btn btn-primary">ذخیره دانش‌آموز</button></div>
+          <div class="field"><label>نام و نام خانوادگی</label><input type="text" name="full_name"></div>
+          <div class="field"><label>شماره موبایل</label><input type="text" name="phone" required></div>
+          <div class="field"><label>پایه / رشته</label><input type="text" name="grade_track"></div>
+          <div class="field"><label>رمز عبور (اختیاری)</label><input type="password" name="password"></div>
+          <div class="field full"><button type="submit" class="btn btn-primary">ذخیره دانش‌آموز</button></div>
         </form>
-      </section>
-
-      <section class="card">
-        <div class="card-head"><h2 class="card-title"><span class="step-num">≡</span>آزمون‌های ثبت‌شده</h2></div>
-        {% if exams %}
-          <div style="overflow-x: auto;">
-            <table>
-              <thead>
-                <tr><th>شناسه</th><th>عنوان</th><th>شروع</th><th>پایان</th><th>دعوت‌شده‌ها</th><th>عملیات</th></tr>
-              </thead>
-              <tbody>
-                {% for e in exams %}
-                  <tr>
-                    <td>#{{ e['id'] }}</td>
-                    <td>{{ e['title'] }}</td>
-                    <td>{{ e['start_at'] or '-' }}</td>
-                    <td>{{ e['end_at'] or '-' }}</td>
-                    <td>{{ enrolled_map.get(e['id'], [])|length }}</td>
-                    <td class="actions">
-                      <a class="btn" href="{{ url_for('edit_exam', exam_id=e['id']) }}">ویرایش و کلید</a>
-                      <a class="btn" href="{{ url_for('exam_view', exam_id=e['id']) }}">مشاهده</a>
-                      <a class="btn" href="{{ url_for('student_panel') }}" target="_blank" rel="noopener noreferrer">پنل دانش‌آموز</a>
-                    </td>
-                  </tr>
-                {% endfor %}
-              </tbody>
-            </table>
-          </div>
-        {% else %}
-          <p class="card-hint" style="margin:0;">هنوز آزمونی ثبت نشده است.</p>
-        {% endif %}
       </section>
     {% endif %}
   </div>
 
   <script>
-    let keyState = {};
-
-    function parseKeysText(text) {
-      const map = {};
-      (text || "").replace(/،/g, ",").split(/[\n,]+/).forEach(part => {
-        const clean = part.trim();
-        if (!clean.includes(":")) return;
-        const [q, o] = clean.split(":", 2).map(s => s.trim());
-        if (/^\d+$/.test(q) && /^[1-5]$/.test(o)) map[parseInt(q, 10)] = parseInt(o, 10);
-      });
-      return map;
-    }
-
-    function updateKeysBadge() {
-      const count = Object.keys(keyState).length;
-      const badge = document.getElementById("keysCountBadge");
-      if (badge) badge.textContent = `${count} کلید ثبت‌شده`;
-    }
-
-    function syncTextFromMatrix() {
-      const items = Object.keys(keyState).map(Number).sort((a, b) => a - b).map(q => `${q}:${keyState[q]}`);
-      const area = document.getElementById("bulkKeys");
-      if (area) area.value = items.join(", ");
-      updateKeysBadge();
-    }
-
     function buildKeyMatrix() {
-      const countInput = document.getElementById("qCountInput");
-      const container = document.getElementById("keyMatrix");
-      if (!countInput || !container) return;
-      const count = Math.max(1, Math.min(200, parseInt(countInput.value || "30", 10)));
-      container.innerHTML = "";
+      const count = Math.max(1, Math.min(200, parseInt(document.getElementById("qCountInput").value || "30", 10)));
+      const box = document.getElementById("keyMatrix");
+      if (!box) return;
+      box.innerHTML = "";
       for (let q = 1; q <= count; q++) {
         const row = document.createElement("div");
         row.className = "q-row";
-        const label = document.createElement("span");
-        label.className = "q-num";
-        label.textContent = `سـ ${q}`;
-        const opts = document.createElement("div");
-        opts.className = "opts";
-        for (let opt = 1; opt <= 4; opt++) {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "opt-btn" + (keyState[q] === opt ? " active" : "");
-          btn.textContent = String(opt);
-          btn.onclick = () => {
-            if (keyState[q] === opt) delete keyState[q];
-            else keyState[q] = opt;
-            buildKeyMatrix();
-            syncTextFromMatrix();
-          };
-          opts.appendChild(btn);
-        }
-        row.appendChild(label);
-        row.appendChild(opts);
-        container.appendChild(row);
+        row.innerHTML = `<span class="q-num">سوال ${q}</span><div class="opts">${[1,2,3,4,5].map(o => `<button type="button" class="opt-btn" data-q="${q}" data-o="${o}" onclick="pickKey(this)">${o}</button>`).join("")}</div>`;
+        box.appendChild(row);
+      }
+      syncMatrixFromText();
+    }
+    function pickKey(btn) {
+      const q = btn.dataset.q;
+      const o = btn.dataset.o;
+      document.querySelectorAll(`.opt-btn[data-q="${q}"]`).forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      syncTextFromMatrix();
+    }
+    function clearKeyMatrix() {
+      document.querySelectorAll(".opt-btn.active").forEach(b => b.classList.remove("active"));
+      const ta = document.getElementById("bulkKeys");
+      if (ta) ta.value = "";
+      updateKeysBadge();
+    }
+    function syncTextFromMatrix() {
+      const map = new Map();
+      document.querySelectorAll(".opt-btn.active").forEach(b => map.set(Number(b.dataset.q), Number(b.dataset.o)));
+      const parts = Array.from(map.entries()).sort((a, b) => a[0] - b[0]).map(([q, o]) => `${q}:${o}`);
+      const ta = document.getElementById("bulkKeys");
+      if (ta) ta.value = parts.join(", ");
+      updateKeysBadge();
+    }
+    function syncMatrixFromText() {
+      const ta = document.getElementById("bulkKeys");
+      if (!ta) return;
+      document.querySelectorAll(".opt-btn.active").forEach(b => b.classList.remove("active"));
+      const matches = ta.value.matchAll(/(\d+)\s*:\s*([1-5])/g);
+      for (const m of matches) {
+        const btn = document.querySelector(`.opt-btn[data-q="${Number(m[1])}"][data-o="${Number(m[2])}"]`);
+        if (btn) btn.classList.add("active");
       }
       updateKeysBadge();
     }
-
-    function clearKeyMatrix() {
-      keyState = {};
-      const area = document.getElementById("bulkKeys");
-      if (area) area.value = "";
-      buildKeyMatrix();
+    function updateKeysBadge() {
+      const badge = document.getElementById("keysCountBadge");
+      const ta = document.getElementById("bulkKeys");
+      if (!badge || !ta) return;
+      const count = (ta.value.match(/\d+\s*:\s*[1-5]/g) || []).length;
+      badge.textContent = `${count} کلید ثبت‌شده`;
     }
-
-    function syncMatrixFromText() {
-      const area = document.getElementById("bulkKeys");
-      if (!area) return;
-      keyState = parseKeysText(area.value);
-      const maxQ = Math.max(30, ...Object.keys(keyState).map(Number), 0);
-      const countInput = document.getElementById("qCountInput");
-      if (countInput && maxQ > parseInt(countInput.value || "30", 10)) countInput.value = String(maxQ);
-      buildKeyMatrix();
-    }
-
-    function toggleFileForm() {
-      const panel = document.getElementById("newFileFormPanel");
-      if (!panel) return;
-      panel.style.display = panel.style.display === "none" ? "block" : "none";
-    }
-
-    function reindexFilesTable() {
-      document.querySelectorAll("#examFilesBody tr").forEach((tr, idx) => {
-        const firstCell = tr.querySelector("td");
-        if (firstCell) firstCell.textContent = String(idx + 1).replace(/\d/g, d => "۰۱۲۳۴۵۶۷۸۹"[d]);
-      });
-    }
-
-    function removeFileRow(btn) {
-      const tr = btn.closest("tr");
-      if (tr) tr.remove();
-      reindexFilesTable();
-    }
-
-    function addFileRowToTable() {
-      const title = (document.getElementById("newFileTitle")?.value || "").trim() || "فایل جدید";
-      const type = document.getElementById("newFileType")?.value || "سوال";
-      const duration = document.getElementById("newFileDuration")?.value || "۰";
-      const accessAt = (document.getElementById("newFileAccessAt")?.value || "").trim() || "—";
-      const fromQ = (document.getElementById("newFileFromQ")?.value || "").trim() || "—";
-      const toQ = (document.getElementById("newFileToQ")?.value || "").trim() || "—";
-      const tbody = document.getElementById("examFilesBody");
-      if (!tbody) return;
-      const tr = document.createElement("tr");
-      tr.innerHTML = `
-        <td>—</td><td>${title}</td><td>${type}</td><td>${duration}</td><td>${accessAt}</td><td>${fromQ}</td><td>${toQ}</td>
-        <td><span class="files-active-icon">✓</span></td>
-        <td><a href="#box-files" class="files-view-link">مشاهده فایل</a></td>
-        <td><div class="files-row-actions"><button type="button" class="files-icon-btn" title="ویرایش" onclick="toggleFileForm()">✎</button><button type="button" class="files-icon-btn" title="حذف" onclick="removeFileRow(this)">🗑</button></div></td>
-      `;
-      tbody.appendChild(tr);
-      reindexFilesTable();
-      toggleFileForm();
-    }
-
-    function updateInviteFileName(input) {
-      const el = document.getElementById("inviteFileName");
-      if (!el) return;
-      el.textContent = input.files && input.files[0] ? input.files[0].name : "فایل CSV / اکسل انتخاب نشده";
-    }
-
-    function filterInviteStudents() {
-      const q = (document.getElementById("inviteStudentSearch")?.value || "").trim().toLowerCase();
-      document.querySelectorAll(".invite-student-item").forEach(item => {
-        const hay = (item.getAttribute("data-search") || "").toLowerCase();
-        item.style.display = !q || hay.includes(q) ? "" : "none";
-      });
-    }
-
-    function applyGradeInvite() {
-      const grade = (document.getElementById("inviteGradeSelect")?.value || "").trim();
-      if (!grade) return;
-      document.querySelectorAll(".invite-student-item").forEach(item => {
-        const hay = item.getAttribute("data-search") || "";
-        const cb = item.querySelector('input[type="checkbox"]');
-        if (hay.includes(grade) && cb) cb.checked = true;
-      });
-    }
-
-    function applyClassInvite() {
-      const cls = (document.getElementById("inviteClassSelect")?.value || "").trim();
-      if (!cls) return;
-      const bulk = document.getElementById("bulkPhones");
-      if (bulk && !bulk.value.includes(cls)) bulk.value = bulk.value ? `${bulk.value}\n# ${cls}` : `# ${cls}`;
-    }
-
-    function toggleInviteMode() {
-      const mode = document.querySelector('input[name="invite_mode"]:checked')?.value;
-      if (mode === "students") document.getElementById("inviteStudentSearch")?.focus();
-    }
-
-    document.addEventListener("DOMContentLoaded", () => {
-      syncMatrixFromText();
-    });
+    buildKeyMatrix();
   </script>
 </body>
 </html>
