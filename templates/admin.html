@@ -319,6 +319,15 @@
     .report-note { font-size: 0.84rem; color: #2563eb; margin: 10px 0 16px; font-weight: 500; }
     .report-footer { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 16px; padding-top: 14px; border-top: 1px solid #ece8fc; }
 
+    .files-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; background: #fff; }
+    .files-table th, .files-table td { padding: 13px 10px; text-align: center; border-bottom: 1px solid #ece8fc; }
+    .files-table th { font-weight: 800; color: #1e293b; background: #faf9ff; }
+    .active-tick { color: #65a30d; font-size: 1.25rem; font-weight: 900; }
+    .table-link { color: #0284c7; font-weight: 700; text-decoration: none; }
+    .row-actions { display: inline-flex; gap: 8px; }
+    .icon-btn { background: none; border: none; color: #0284c7; font-size: 1rem; cursor: pointer; padding: 4px; }
+    .new-file-box { margin-top: 16px; padding: 16px; border-radius: 14px; background: var(--surface-soft); border: 1px solid var(--border); }
+
     label.check { display: flex; align-items: center; gap: 9px; margin: 8px 0; font-size: 0.93rem; cursor: pointer; }
     input[type="checkbox"] { width: 18px; height: 18px; accent-color: #4f6370; cursor: pointer; }
 
@@ -429,7 +438,62 @@
             </div>
           </section>
 
-          <div class="row"><button class="primary" type="submit">ثبت آزمون</button></div>
+          <section id="uploadFilesSection">
+            <h2>بارگذاری فایل‌های آزمون</h2>
+
+            <ul class="invite-hints" style="margin-bottom:18px;">
+              <li><span class="hint-check" style="background:#c084fc;">✓</span><span>کاربر گرامی، زمان ثبت فایل سوال مدت زمان نمایش هر فایل را اینگونه تعیین کنید: درصورتی که آزمون شما یک فایل سوال دارد زمان نمایش آن برابر با زمان کل آزمون و در حالت چند دفترچه ای مجموع زمان همه فایل سوالات باید برابر با زمان آزمون باشد.</span></li>
+              <li><span class="hint-check" style="background:#c084fc;">✓</span><span>فایل ها با ترتیب ثبت نمایش داده می شوند</span></li>
+              <li><span class="hint-check" style="background:#c084fc;">✓</span><span>در حالت چند دفترچه ای و با نوع برگزاری شناور تنظیمات تایمر باید روی گزینه "عدم توقف تایمر در صورت خروج از پنل آزمون" قرار گیرد</span></li>
+              <li><span class="hint-check" style="background:#c084fc;">✓</span><span>در حالت چند دفترچه ای در زمان ثبت یا ویرایش هر فایل سوال، رنج سوالات ( مقادیر از سوال و تا سوال) را مشخص کنید.</span></li>
+              <li><span class="hint-check" style="background:#c084fc;">✓</span><span class="hint-danger">فایل‌های آپلود شده حداکثر تا یک سال بر روی سرور نگهداری می شود. لطفاً در صورت نیاز، از نسخه‌ای از فایل‌ها در سیستم شخصی‌تان نگهداری کنید.</span></li>
+            </ul>
+
+            <div style="overflow-x:auto;">
+              <table class="files-table" id="examFilesTable">
+                <thead>
+                  <tr>
+                    <th>ردیف</th>
+                    <th>عنوان فایل</th>
+                    <th>نوع فایل</th>
+                    <th>زمان نمایش (دقیقه)</th>
+                    <th>تاریخ دسترسی</th>
+                    <th>از سوال</th>
+                    <th>تا سوال</th>
+                    <th>فعال</th>
+                    <th>مشاهده فایل</th>
+                    <th>عملیات</th>
+                  </tr>
+                </thead>
+                <tbody id="examFilesTbody"></tbody>
+              </table>
+            </div>
+
+            <div style="display:flex; justify-content:flex-start; margin-top:16px;">
+              <button type="button" class="btn-save-purple" onclick="toggleNewFileForm()">درج فایل جدید</button>
+            </div>
+
+            <div id="newFileFormBox" class="new-file-box" style="display:none;">
+              <div class="row">
+                <input type="text" id="nfTitle" placeholder="عنوان فایل (مثلاً سوال یا پاسخ)" style="flex:1; min-width:180px;">
+                <select id="nfType">
+                  <option value="سوال">سوال</option>
+                  <option value="پاسخ">پاسخ</option>
+                </select>
+                <input type="number" id="nfDuration" placeholder="زمان نمایش (دقیقه)" min="0" value="0" style="width:165px;">
+                <input type="text" id="nfAccessDate" placeholder="تاریخ دسترسی (مثلاً 1405/10/04 08:00)" style="width:220px;">
+              </div>
+              <div class="row">
+                <input type="number" id="nfFromQ" placeholder="از سوال" min="1" style="width:120px;">
+                <input type="number" id="nfToQ" placeholder="تا سوال" min="1" style="width:120px;">
+                <label class="setting-right"><input type="checkbox" id="nfActive" checked><span>فعال</span></label>
+                <input type="file" id="nfFileInput" accept=".pdf,.zip">
+                <button type="button" class="primary" onclick="addExamFileRow()">افزودن به جدول</button>
+              </div>
+            </div>
+          </section>
+
+          <div class="row" style="justify-content:flex-start;"><button class="primary" type="submit">ثبت آزمون</button></div>
         </form>
       </div>
 
@@ -627,6 +691,101 @@
     const ENROLLED_MAP = {{ (enrolled_map or {})|tojson }};
     let currentModalExamId = null;
 
+    let fileRows = [
+      { id: 1, title: "سوال", type: "سوال", duration: "۴۵", accessDate: "—", fromQ: "۱", toQ: "۴۵", active: true, fileName: "" },
+      { id: 2, title: "پاسخ", type: "پاسخ", duration: "۰", accessDate: "۱۴۰۵/۱۰/۰۴ ۸:۰", fromQ: "—", toQ: "—", active: true, fileName: "" }
+    ];
+    let editingFileId = null;
+
+    function toFaDigits(v) {
+      return String(v ?? "").replace(/\d/g, d => "۰۱۲۳۴۵۶۷۸۹"[d]);
+    }
+
+    function toggleNewFileForm() {
+      editingFileId = null;
+      const box = document.getElementById("newFileFormBox");
+      if (!box) return;
+      box.style.display = box.style.display === "none" ? "block" : "none";
+    }
+
+    function renderExamFilesTable() {
+      const tbody = document.getElementById("examFilesTbody");
+      if (!tbody) return;
+      if (!fileRows.length) {
+        tbody.innerHTML = `<tr><td colspan="10" class="muted">هنوز فایلی ثبت نشده است.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = fileRows.map((r, idx) => `
+        <tr>
+          <td>${toFaDigits(idx + 1)}</td>
+          <td>${r.title}</td>
+          <td>${r.type}</td>
+          <td>${toFaDigits(r.duration)}</td>
+          <td>${toFaDigits(r.accessDate || "—")}</td>
+          <td>${toFaDigits(r.fromQ || "—")}</td>
+          <td>${toFaDigits(r.toQ || "—")}</td>
+          <td>${r.active ? '<span class="active-tick">✓</span>' : '<span class="cross-red">✕</span>'}</td>
+          <td><a class="table-link" href="#uploadFilesSection" onclick="previewFileRow(${r.id})">مشاهده فایل</a></td>
+          <td class="row-actions">
+            <button type="button" class="icon-btn" title="ویرایش" onclick="editFileRow(${r.id})">✎</button>
+            <button type="button" class="icon-btn" title="حذف" onclick="deleteFileRow(${r.id})">🗑</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function addExamFileRow() {
+      const title = (document.getElementById("nfTitle").value || "").trim() || "فایل آزمون";
+      const type = document.getElementById("nfType").value || "سوال";
+      const duration = document.getElementById("nfDuration").value || "0";
+      const accessDate = (document.getElementById("nfAccessDate").value || "").trim() || "—";
+      const fromQ = (document.getElementById("nfFromQ").value || "").trim() || "—";
+      const toQ = (document.getElementById("nfToQ").value || "").trim() || "—";
+      const active = document.getElementById("nfActive").checked;
+      const fileName = document.getElementById("nfFileInput").files?.[0]?.name || "";
+
+      if (editingFileId !== null) {
+        fileRows = fileRows.map(r => r.id === editingFileId ? { ...r, title, type, duration, accessDate, fromQ, toQ, active, fileName: fileName || r.fileName } : r);
+        editingFileId = null;
+      } else {
+        fileRows.push({ id: Date.now(), title, type, duration, accessDate, fromQ, toQ, active, fileName });
+      }
+      renderExamFilesTable();
+      document.getElementById("newFileFormBox").style.display = "none";
+    }
+
+    function editFileRow(id) {
+      const r = fileRows.find(x => x.id === id);
+      if (!r) return;
+      editingFileId = id;
+      document.getElementById("newFileFormBox").style.display = "block";
+      document.getElementById("nfTitle").value = r.title;
+      document.getElementById("nfType").value = r.type;
+      document.getElementById("nfDuration").value = String(r.duration).replace(/[۰-۹]/g, c => "۰۱۲۳۴۵۶۷۸۹".indexOf(c)) || "0";
+      document.getElementById("nfAccessDate").value = r.accessDate === "—" ? "" : r.accessDate;
+      document.getElementById("nfFromQ").value = r.fromQ === "—" ? "" : r.fromQ;
+      document.getElementById("nfToQ").value = r.toQ === "—" ? "" : r.toQ;
+      document.getElementById("nfActive").checked = r.active;
+    }
+
+    function deleteFileRow(id) {
+      fileRows = fileRows.filter(r => r.id !== id);
+      renderExamFilesTable();
+    }
+
+    function previewFileRow(id) {
+      const r = fileRows.find(x => x.id === id);
+      if (!r) return;
+      document.getElementById("infoModalTitle").textContent = `پیش‌نمایش فایل — ${r.title}`;
+      document.getElementById("infoModalBody").innerHTML = `
+        <div>نوع فایل: <strong>${r.type}</strong></div>
+        <div>زمان نمایش: <strong>${toFaDigits(r.duration)} دقیقه</strong></div>
+        <div>تاریخ دسترسی: <strong>${toFaDigits(r.accessDate || "—")}</strong></div>
+        <div>نام فایل: <strong>${r.fileName || "ثبت‌شده در سرور"}</strong></div>
+      `;
+      document.getElementById("infoModal").classList.add("open");
+    }
+
     function toggleBuilder() {
       const el = document.getElementById("builder");
       el.style.display = (el.style.display === "block") ? "none" : "block";
@@ -763,6 +922,7 @@
       toggleReportRelease();
       toggleTopRanks();
       switchInviteMode();
+      renderExamFilesTable();
     });
   </script>
 </body>
