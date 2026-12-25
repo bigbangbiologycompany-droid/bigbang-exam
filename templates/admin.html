@@ -17,7 +17,7 @@
       --border: #e2def8;
       --primary: #6d28d9;
       --primary-2: #4f46e5;
-      --success: #059669;
+      --accent-mint: #10b981;
       --danger: #dc2626;
       --shadow: 0 12px 30px rgba(49, 27, 146, 0.08);
     }
@@ -30,55 +30,71 @@
       font-family: "Vazirmatn", Tahoma, sans-serif;
       color: var(--ink);
       background:
-        radial-gradient(circle at 10% 6%, rgba(124, 58, 237, 0.12), transparent 40%),
+        radial-gradient(circle at 10% 6%, rgba(124, 58, 237, 0.13), transparent 40%),
         radial-gradient(circle at 90% 14%, rgba(16, 185, 129, 0.08), transparent 36%),
         var(--bg-base);
-      padding: 24px 16px 48px;
+      padding: 24px 16px 64px;
     }
 
-    .container {
-      max-width: 1080px;
-      margin: 0 auto;
-    }
+    .container { max-width: 1120px; margin: 0 auto; }
 
     .topbar {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      padding: 16px 20px;
-      border-radius: 20px;
+      gap: 14px;
+      padding: 16px 22px;
+      border-radius: 22px;
       background: var(--surface);
       border: 1px solid var(--border);
       box-shadow: var(--shadow);
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
 
-    .brand {
+    .brand { display: flex; align-items: center; gap: 12px; }
+
+    .logo-badge {
+      width: 48px;
+      height: 48px;
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-weight: 900;
+      background: linear-gradient(135deg, #2e1065, var(--primary), var(--primary-2));
+      box-shadow: 0 8px 18px rgba(109, 40, 217, 0.24);
+    }
+
+    .brand-title { margin: 0; font-size: 1.18rem; font-weight: 800; color: #2e1065; }
+    .brand-sub { font-size: 0.84rem; color: var(--muted); }
+
+    .stepper {
       display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .brand-title {
-      margin: 0;
-      font-size: 1.2rem;
-      font-weight: 800;
-      color: #2e1065;
-    }
-
-    .brand-sub {
-      font-size: 0.85rem;
-      color: var(--muted);
-    }
-
-    .actions {
-      display: flex;
-      align-items: center;
-      gap: 10px;
+      gap: 8px;
       flex-wrap: wrap;
+      padding: 10px 14px;
+      border-radius: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      margin-bottom: 18px;
     }
+
+    .step-chip {
+      text-decoration: none;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--muted);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 999px;
+      transition: all 0.15s ease;
+    }
+
+    .step-chip:hover { color: #2e1065; border-color: #c4b5fd; }
+
+    .actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 
     .btn {
       display: inline-flex;
@@ -101,75 +117,80 @@
       border: none;
       color: #fff;
       background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      box-shadow: 0 8px 20px rgba(109, 40, 217, 0.2);
     }
 
-    .btn-danger {
-      color: var(--danger);
-      background: #fef2f2;
-      border-color: #fecaca;
-    }
+    .btn-danger { color: var(--danger); background: #fef2f2; border-color: #fecaca; }
 
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 20px;
+      border-radius: 22px;
       box-shadow: var(--shadow);
       padding: 22px;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
+      scroll-margin-top: 20px;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px dashed var(--border);
     }
 
     .card-title {
-      margin: 0 0 16px;
+      margin: 0;
       font-size: 1.05rem;
       font-weight: 800;
       color: #2e1065;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
     }
 
-    .card-title::before {
-      content: "";
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: var(--primary);
-      display: inline-block;
+    .step-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 9px;
+      display: inline-grid;
+      place-items: center;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #fff;
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
     }
 
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 14px;
+    .card-tag {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #065f46;
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      padding: 4px 10px;
+      border-radius: 999px;
     }
 
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 14px;
-    }
+    .card-hint { margin: 0 0 12px; font-size: 0.84rem; color: var(--muted); }
 
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
     .full { grid-column: 1 / -1; }
 
-    @media (max-width: 760px) {
+    @media (max-width: 780px) {
       .grid-2, .grid-3 { grid-template-columns: 1fr; }
     }
 
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    label {
-      font-size: 0.86rem;
-      font-weight: 700;
-      color: #3b355c;
-    }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    label { font-size: 0.86rem; font-weight: 700; color: #3b355c; }
 
     input[type="text"],
     input[type="password"],
     input[type="number"],
+    input[type="file"],
     select,
     textarea {
       width: 100%;
@@ -183,21 +204,14 @@
       outline: none;
     }
 
-    input:focus, select:focus, textarea:focus {
-      border-color: var(--primary);
-      background: #fff;
-    }
-
-    textarea {
-      min-height: 92px;
-      resize: vertical;
-    }
+    input:focus, select:focus, textarea:focus { border-color: var(--primary); background: #fff; }
+    textarea { min-height: 92px; resize: vertical; }
 
     .checks {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
       gap: 10px;
-      margin: 14px 0;
+      margin-top: 14px;
     }
 
     .check-item {
@@ -212,6 +226,79 @@
       font-weight: 600;
     }
 
+    .key-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+
+    .key-matrix {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+      gap: 10px;
+      max-height: 330px;
+      overflow: auto;
+      padding: 12px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      margin-bottom: 12px;
+    }
+
+    .q-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: #fff;
+      border: 1px solid var(--border);
+    }
+
+    .q-num { font-size: 0.82rem; font-weight: 800; color: #2e1065; min-width: 34px; }
+    .opts { display: flex; gap: 4px; }
+
+    .opt-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      border: 1px solid #d5cff5;
+      background: var(--surface-soft);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .opt-btn.active {
+      color: #fff;
+      border-color: var(--primary);
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+    }
+
+    .submit-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 14px 18px;
+      border-radius: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+
     .alert-error {
       padding: 12px 14px;
       border-radius: 12px;
@@ -222,28 +309,11 @@
       margin-bottom: 14px;
     }
 
-    .login-box {
-      max-width: 420px;
-      margin: 48px auto;
-    }
+    .login-box { max-width: 420px; margin: 48px auto; }
 
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.9rem;
-    }
-
-    th, td {
-      padding: 12px 10px;
-      border-bottom: 1px solid var(--border);
-      text-align: right;
-    }
-
-    th {
-      color: var(--muted);
-      font-weight: 700;
-      background: var(--surface-soft);
-    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { padding: 12px 10px; border-bottom: 1px solid var(--border); text-align: right; }
+    th { color: var(--muted); font-weight: 700; background: var(--surface-soft); }
 
     .students-list {
       display: grid;
@@ -263,10 +333,8 @@
   <div class="container">
     {% if not logged_in %}
       <div class="card login-box">
-        <h1 class="card-title">ورود ادمین</h1>
-        {% if error %}
-          <div class="alert-error">{{ error }}</div>
-        {% endif %}
+        <div class="card-head"><h1 class="card-title"><span class="step-num">A</span>ورود ادمین</h1></div>
+        {% if error %}<div class="alert-error">{{ error }}</div>{% endif %}
         <form method="post" class="grid-2" style="grid-template-columns: 1fr;">
           <div class="field">
             <label for="adminPhone">شماره موبایل ادمین</label>
@@ -282,9 +350,10 @@
     {% else %}
       <div class="topbar">
         <div class="brand">
+          <div class="logo-badge">BB</div>
           <div>
             <h1 class="brand-title">مرکز کنترل آزمون‌ها | بیگ بنگ زیست</h1>
-            <div class="brand-sub">@BigbangBiology</div>
+            <div class="brand-sub">@BigbangBiology • الگوی منظم کوییز۲۴</div>
           </div>
         </div>
         <div class="actions">
@@ -293,52 +362,75 @@
         </div>
       </div>
 
-      <!-- ساخت آزمون جدید -->
-      <div class="card">
-        <h2 class="card-title">اطلاعات پایه و ساخت آزمون</h2>
-        <form method="post" enctype="multipart/form-data">
-          <input type="hidden" name="action" value="create_exam">
-          <input type="hidden" name="price" value="0">
+      <nav class="stepper" aria-label="بخش‌های ساخت آزمون">
+        <a class="step-chip" href="#box-title">۱. عنوان آزمون</a>
+        <a class="step-chip" href="#box-settings">۲. تنظیمات آزمون</a>
+        <a class="step-chip" href="#box-report">۳. تنظیمات کارنامه</a>
+        <a class="step-chip" href="#box-files">۴. بارگذاری فایل‌ها</a>
+        <a class="step-chip" href="#box-keys">۵. کلید سوالات</a>
+        <a class="step-chip" href="#box-invite">۶. دعوت به آزمون</a>
+      </nav>
 
-          <div class="grid-2">
-            <div class="field full">
-              <label for="examTitle">عنوان آزمون</label>
-              <input id="examTitle" type="text" name="title" placeholder="عنوان آزمون" required>
-            </div>
+      <form method="post" enctype="multipart/form-data">
+        <input type="hidden" name="action" value="create_exam">
+        <input type="hidden" name="price" value="0">
 
+        <!-- ۱. عنوان آزمون -->
+        <section id="box-title" class="card">
+          <div class="card-head">
+            <h2 class="card-title"><span class="step-num">۱</span>عنوان آزمون</h2>
+            <span class="card-tag">الزامی</span>
+          </div>
+          <div class="field">
+            <label for="examTitle">عنوان یا کد آزمون</label>
+            <input id="examTitle" type="text" name="title" placeholder="مثلاً: آزمون جامع زیست‌شناسی دوازدهم - مرحله ۱" required>
+          </div>
+        </section>
+
+        <!-- ۲. تنظیمات آزمون -->
+        <section id="box-settings" class="card">
+          <div class="card-head">
+            <h2 class="card-title"><span class="step-num">۲</span>تنظیمات آزمون</h2>
+            <span class="card-tag">زمان‌بندی و نمره</span>
+          </div>
+          <div class="grid-3">
             <div class="field">
-              <label for="questionMode">نوع آزمون</label>
+              <label for="questionMode">نوع برگزاری</label>
               <select id="questionMode" name="question_mode">
-                <option value="pdf">فایل PDF / ZIP</option>
+                <option value="pdf">دفترچه PDF / ZIP</option>
                 <option value="online">آنلاین</option>
               </select>
             </div>
-
             <div class="field">
-              <label for="fileDesc">توضیحات فایل</label>
-              <input id="fileDesc" type="text" name="file_description" placeholder="مثلاً دفترچه زیست دوازدهم">
-            </div>
-
-            <div class="field">
-              <label for="questionFile">فایل سوالات (PDF / ZIP)</label>
-              <input id="questionFile" type="file" name="question_file" accept=".pdf,.zip">
-            </div>
-
-            <div class="field">
-              <label for="answerKeyFile">فایل پاسخنامه تشریحی (PDF / ZIP)</label>
-              <input id="answerKeyFile" type="file" name="answer_key_file" accept=".pdf,.zip">
-            </div>
-
-            <div class="field">
-              <label for="startAt">شروع آزمون</label>
+              <label for="startAt">زمان شروع</label>
               <input id="startAt" type="text" name="start_at" placeholder="1405/10/05 08:00">
             </div>
-
             <div class="field">
-              <label for="endAt">پایان آزمون</label>
+              <label for="endAt">زمان پایان</label>
               <input id="endAt" type="text" name="end_at" placeholder="1405/10/05 22:00">
             </div>
+            <div class="field">
+              <label for="negRatio">ضریب نمره منفی (غلط به درست)</label>
+              <input id="negRatio" type="number" name="neg_ratio" value="3" min="1">
+            </div>
+          </div>
+          <div class="checks">
+            <label class="check-item"><input type="checkbox" name="has_negative" checked> نمره منفی دارد</label>
+            <label class="check-item"><input type="checkbox" name="registered_only" checked> فقط ثبت‌نام‌شده‌ها</label>
+            <label class="check-item"><input type="checkbox" name="same_grade_only"> محدود به هم‌پایه‌ها</label>
+            <label class="check-item"><input type="checkbox" name="absent_access" checked> دسترسی غایبین به فایل</label>
+            <label class="check-item"><input type="checkbox" name="allow_edit_before_report"> ویرایش قبل از کارنامه</label>
+            <label class="check-item"><input type="checkbox" name="in_person_exam"> آزمون حضوری</label>
+          </div>
+        </section>
 
+        <!-- ۳. تنظیمات کارنامه -->
+        <section id="box-report" class="card">
+          <div class="card-head">
+            <h2 class="card-title"><span class="step-num">۳</span>تنظیمات کارنامه</h2>
+            <span class="card-tag">تراز و رتبه</span>
+          </div>
+          <div class="grid-2">
             <div class="field">
               <label for="reportMode">نحوه انتشار کارنامه</label>
               <select id="reportMode" name="report_access_mode">
@@ -346,88 +438,96 @@
                 <option value="immediate">فوری</option>
               </select>
             </div>
-
             <div class="field">
               <label for="answerReleaseAt">زمان انتشار پاسخنامه</label>
               <input id="answerReleaseAt" type="text" name="answer_release_at" placeholder="1405/10/05 22:30">
             </div>
-
-            <div class="field">
-              <label for="negRatio">ضریب منفی (غلط به درست)</label>
-              <input id="negRatio" type="number" name="neg_ratio" value="3" min="1">
-            </div>
-
             <div class="field">
               <label for="topRanksCount">تعداد رتبه‌های برتر</label>
               <input id="topRanksCount" type="number" name="top_ranks_count" value="100" min="1">
             </div>
-
-            <div class="field">
-              <label for="taraazCoef">ضریب تراز</label>
-              <input id="taraazCoef" type="number" name="taraaz_coef" value="1000">
-            </div>
-
-            <div class="field">
-              <label for="taraazBase">میانگین مبنای تراز</label>
-              <input id="taraazBase" type="number" name="taraaz_base" value="5000">
-            </div>
-
-            <div class="field full">
-              <label for="bulkKeys">کلید سوالات (اختیاری - مثال: 1:2,2:4,3:1)</label>
-              <textarea id="bulkKeys" name="bulk_keys" placeholder="1:2, 2:4, 3:1"></textarea>
+            <div class="grid-2" style="gap: 10px;">
+              <div class="field">
+                <label for="taraazCoef">ضریب تراز</label>
+                <input id="taraazCoef" type="number" name="taraaz_coef" value="1000">
+              </div>
+              <div class="field">
+                <label for="taraazBase">مبنای تراز</label>
+                <input id="taraazBase" type="number" name="taraaz_base" value="5000">
+              </div>
             </div>
           </div>
-
           <div class="checks">
-            <label class="check-item"><input type="checkbox" name="has_negative" checked> نمره منفی دارد</label>
-            <label class="check-item"><input type="checkbox" name="registered_only" checked> فقط ثبت‌نام‌شده‌ها</label>
-            <label class="check-item"><input type="checkbox" name="same_grade_only"> محدود به هم‌پایه‌ها</label>
-            <label class="check-item"><input type="checkbox" name="absent_access" checked> دسترسی غایبین به فایل</label>
-            <label class="check-item"><input type="checkbox" name="allow_edit_before_report"> امکان ویرایش قبل از کارنامه</label>
             <label class="check-item"><input type="checkbox" name="show_answer_after" checked> نمایش پاسخنامه بعد از آزمون</label>
-            <label class="check-item"><input type="checkbox" name="in_person_exam"> آزمون حضوری</label>
             <label class="check-item"><input type="checkbox" name="show_participants_count" checked> نمایش تعداد شرکت‌کنندگان</label>
             <label class="check-item"><input type="checkbox" name="show_total_score" checked> نمایش نمره کل</label>
             <label class="check-item"><input type="checkbox" name="show_highest_taraaz" checked> نمایش بالاترین تراز</label>
             <label class="check-item"><input type="checkbox" name="show_rank" checked> نمایش رتبه</label>
             <label class="check-item"><input type="checkbox" name="show_top_ranks" checked> نمایش رتبه‌های برتر</label>
           </div>
+        </section>
 
-          <button type="submit" class="btn btn-primary">ثبت و ایجاد آزمون</button>
-        </form>
-      </div>
+        <!-- ۴. بارگذاری فایل‌های آزمون -->
+        <section id="box-files" class="card">
+          <div class="card-head">
+            <h2 class="card-title"><span class="step-num">۴</span>بارگذاری فایل‌های آزمون</h2>
+            <span class="card-tag">PDF / ZIP</span>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="questionFile">فایل دفترچه سوالات</label>
+              <input id="questionFile" type="file" name="question_file" accept=".pdf,.zip">
+            </div>
+            <div class="field">
+              <label for="answerKeyFile">فایل پاسخنامه تشریحی</label>
+              <input id="answerKeyFile" type="file" name="answer_key_file" accept=".pdf,.zip">
+            </div>
+            <div class="field full">
+              <label for="fileDesc">توضیحات فایل‌ها</label>
+              <input id="fileDesc" type="text" name="file_description" placeholder="مثلاً: دفترچه زیست‌شناسی + پاسخنامه تشریحی">
+            </div>
+          </div>
+        </section>
 
-      <!-- افزودن دانش‌آموز -->
-      <div class="card">
-        <h2 class="card-title">افزودن یا بروزرسانی دانش‌آموز</h2>
-        <form method="post" class="grid-2">
-          <input type="hidden" name="action" value="add_student">
-          <div class="field">
-            <label>نام و نام خانوادگی</label>
-            <input type="text" name="full_name" placeholder="نام و نام خانوادگی">
+        <!-- ۵. مدیریت سوالات و پاسخنامه (وارد کردن کلیدها) -->
+        <section id="box-keys" class="card">
+          <div class="card-head">
+            <h2 class="card-title"><span class="step-num">۵</span>مدیریت سوالات و پاسخنامه (وارد کردن کلیدها)</h2>
+            <span class="card-tag" id="keysCountBadge">۰ کلید ثبت‌شده</span>
           </div>
-          <div class="field">
-            <label>شماره موبایل</label>
-            <input type="text" name="phone" placeholder="0912..." required>
-          </div>
-          <div class="field">
-            <label>پایه / رشته</label>
-            <input type="text" name="grade_track" placeholder="دوازدهم تجربی">
-          </div>
-          <div class="field">
-            <label>رمز عبور (اختیاری)</label>
-            <input type="password" name="password" placeholder="رمز عبور">
-          </div>
-          <div class="full">
-            <button type="submit" class="btn btn-primary">ذخیره دانش‌آموز</button>
-          </div>
-        </form>
-      </div>
+          <p class="card-hint">هم می‌توانید از ماتریس گزینه‌ها استفاده کنید و هم کلیدها را به صورت متنی (<code>1:2, 2:4, 3:1</code>) وارد کنید.</p>
 
-      <!-- دعوت دانش‌آموز به آزمون -->
+          <div class="key-toolbar">
+            <div class="actions">
+              <label for="qCountInput" style="margin:0;">تعداد سوال:</label>
+              <input id="qCountInput" type="number" value="30" min="1" max="200" style="width:92px; padding:7px 10px;">
+              <button type="button" class="btn" onclick="buildKeyMatrix()">ساخت ماتریس</button>
+              <button type="button" class="btn btn-danger" onclick="clearKeyMatrix()">پاک‌سازی</button>
+            </div>
+            <span class="brand-sub">گزینه‌های ۱ تا ۴ (و ۵ در صورت نیاز)</span>
+          </div>
+
+          <div id="keyMatrix" class="key-matrix"></div>
+
+          <div class="field">
+            <label for="bulkKeys">متن کلید سوالات (ارسالی به سرور)</label>
+            <textarea id="bulkKeys" name="bulk_keys" placeholder="1:2, 2:4, 3:1, 4:3" oninput="syncMatrixFromText()"></textarea>
+          </div>
+        </section>
+
+        <div class="submit-bar">
+          <span class="brand-sub">پس از ایجاد آزمون، می‌توانید از باکس دعوت دانش‌آموزان را اضافه کنید.</span>
+          <button type="submit" class="btn btn-primary" style="padding: 12px 26px;">ثبت و ایجاد آزمون</button>
+        </div>
+      </form>
+
+      <!-- ۶. دعوت به آزمون -->
       {% if exams %}
-      <div class="card">
-        <h2 class="card-title">دعوت دانش‌آموزان به آزمون</h2>
+      <section id="box-invite" class="card">
+        <div class="card-head">
+          <h2 class="card-title"><span class="step-num">۶</span>دعوت به آزمون</h2>
+          <span class="card-tag">{{ enrolled_map.get(selected_invite_exam_id, [])|length }} دعوت‌شده</span>
+        </div>
         <form method="post">
           <input type="hidden" name="action" value="invite_students">
           <div class="field" style="margin-bottom: 12px;">
@@ -463,23 +563,31 @@
             <button type="submit" name="clear_invited" value="1" class="btn btn-danger">پاک کردن دعوت‌ها</button>
           </div>
         </form>
-      </div>
+      </section>
       {% endif %}
 
+      <!-- افزودن دانش‌آموز -->
+      <section class="card">
+        <div class="card-head"><h2 class="card-title"><span class="step-num">+</span>افزودن یا بروزرسانی دانش‌آموز</h2></div>
+        <form method="post" class="grid-2">
+          <input type="hidden" name="action" value="add_student">
+          <div class="field"><label>نام و نام خانوادگی</label><input type="text" name="full_name" placeholder="نام و نام خانوادگی"></div>
+          <div class="field"><label>شماره موبایل</label><input type="text" name="phone" placeholder="0912..." required></div>
+          <div class="field"><label>پایه / رشته</label><input type="text" name="grade_track" placeholder="دوازدهم تجربی"></div>
+          <div class="field"><label>رمز عبور (اختیاری)</label><input type="password" name="password" placeholder="رمز عبور"></div>
+          <div class="full"><button type="submit" class="btn btn-primary">ذخیره دانش‌آموز</button></div>
+        </form>
+      </section>
+
       <!-- لیست آزمون‌ها -->
-      <div class="card">
-        <h2 class="card-title">آزمون‌های ثبت‌شده</h2>
+      <section class="card">
+        <div class="card-head"><h2 class="card-title"><span class="step-num">≡</span>آزمون‌های ثبت‌شده</h2></div>
         {% if exams %}
           <div style="overflow-x: auto;">
             <table>
               <thead>
                 <tr>
-                  <th>شناسه</th>
-                  <th>عنوان</th>
-                  <th>شروع</th>
-                  <th>پایان</th>
-                  <th>دعوت‌شده‌ها</th>
-                  <th>عملیات</th>
+                  <th>شناسه</th><th>عنوان</th><th>شروع</th><th>پایان</th><th>دعوت‌شده‌ها</th><th>عملیات</th>
                 </tr>
               </thead>
               <tbody>
@@ -500,10 +608,109 @@
             </table>
           </div>
         {% else %}
-          <p style="color: var(--muted); margin: 0;">هنوز آزمونی ثبت نشده است.</p>
+          <p class="card-hint" style="margin:0;">هنوز آزمونی ثبت نشده است.</p>
         {% endif %}
-      </div>
+      </section>
     {% endif %}
   </div>
+
+  <script>
+    let keyState = {};
+
+    function parseKeysText(text) {
+      const map = {};
+      (text || "").replace(/،/g, ",").split(/[\n,]+/).forEach(part => {
+        const clean = part.trim();
+        if (!clean.includes(":")) return;
+        const [q, o] = clean.split(":", 2).map(s => s.trim());
+        if (/^\d+$/.test(q) && /^[1-5]$/.test(o)) {
+          map[parseInt(q, 10)] = parseInt(o, 10);
+        }
+      });
+      return map;
+    }
+
+    function updateKeysBadge() {
+      const count = Object.keys(keyState).length;
+      const badge = document.getElementById("keysCountBadge");
+      if (badge) badge.textContent = `${count} کلید ثبت‌شده`;
+    }
+
+    function syncTextFromMatrix() {
+      const items = Object.keys(keyState)
+        .map(Number)
+        .sort((a, b) => a - b)
+        .map(q => `${q}:${keyState[q]}`);
+      const area = document.getElementById("bulkKeys");
+      if (area) area.value = items.join(", ");
+      updateKeysBadge();
+    }
+
+    function buildKeyMatrix() {
+      const countInput = document.getElementById("qCountInput");
+      const container = document.getElementById("keyMatrix");
+      if (!countInput || !container) return;
+
+      const count = Math.max(1, Math.min(200, parseInt(countInput.value || "30", 10)));
+      container.innerHTML = "";
+
+      for (let q = 1; q <= count; q++) {
+        const row = document.createElement("div");
+        row.className = "q-row";
+
+        const label = document.createElement("span");
+        label.className = "q-num";
+        label.textContent = `سـ ${q}`;
+
+        const opts = document.createElement("div");
+        opts.className = "opts";
+
+        for (let opt = 1; opt <= 4; opt++) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "opt-btn" + (keyState[q] === opt ? " active" : "");
+          btn.textContent = String(opt);
+          btn.onclick = () => {
+            if (keyState[q] === opt) {
+              delete keyState[q];
+            } else {
+              keyState[q] = opt;
+            }
+            buildKeyMatrix();
+            syncTextFromMatrix();
+          };
+          opts.appendChild(btn);
+        }
+
+        row.appendChild(label);
+        row.appendChild(opts);
+        container.appendChild(row);
+      }
+      updateKeysBadge();
+    }
+
+    function clearKeyMatrix() {
+      keyState = {};
+      const area = document.getElementById("bulkKeys");
+      if (area) area.value = "";
+      buildKeyMatrix();
+    }
+
+    function syncMatrixFromText() {
+      const area = document.getElementById("bulkKeys");
+      if (!area) return;
+      keyState = parseKeysText(area.value);
+      const maxQ = Math.max(30, ...Object.keys(keyState).map(Number), 0);
+      const countInput = document.getElementById("qCountInput");
+      if (countInput && maxQ > parseInt(countInput.value || "30", 10)) {
+        countInput.value = String(maxQ);
+      }
+      buildKeyMatrix();
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      syncMatrixFromText();
+    });
+  </script>
 </body>
 </html>
