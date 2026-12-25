@@ -328,6 +328,35 @@
     .icon-btn { background: none; border: none; color: #0284c7; font-size: 1rem; cursor: pointer; padding: 4px; }
     .new-file-box { margin-top: 16px; padding: 16px; border-radius: 14px; background: var(--surface-soft); border: 1px solid var(--border); }
 
+    /* مدیریت سوالات و پاسخ‌ها (باکس جدید قبل از ثبت آزمون) */
+    .keys-toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; font-size: 0.92rem; }
+    .mini-num { width: 70px !important; text-align: center; padding: 6px 8px !important; border-radius: 6px !important; border: 1px solid #cbd5e1 !important; background: #fff !important; font-weight: 700; }
+    .btn-green { background: #22c55e; color: #fff; border: none; border-radius: 6px; padding: 7px 14px; font-family: inherit; font-weight: 700; cursor: pointer; }
+    .btn-red { background: #ef4444; color: #fff; border: none; border-radius: 6px; padding: 7px 14px; font-family: inherit; font-weight: 700; cursor: pointer; }
+    .btn-purple-sm { background: #8b1fa9; color: #fff; border: none; border-radius: 6px; padding: 7px 14px; font-family: inherit; font-weight: 700; cursor: pointer; }
+    .key-input { flex: 1; min-width: 240px; max-width: 440px; padding: 8px 12px !important; border-radius: 6px !important; border: 1px solid #cbd5e1 !important; background: #fff !important; }
+
+    .sheet-grid-wrap {
+      background: #efefef;
+      border-radius: 12px;
+      padding: 18px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(260px, 1fr));
+      gap: 14px 24px;
+      max-height: 540px;
+      overflow: auto;
+    }
+    @media (max-width: 900px) { .sheet-grid-wrap { grid-template-columns: 1fr; } }
+
+    .q-row { display: flex; align-items: center; gap: 6px; padding: 4px 6px; border-radius: 8px; }
+    .q-row.disabled-q { background: #fef08a; opacity: 0.88; }
+    .q-multi-btn { width: 26px; height: 26px; border-radius: 7px; border: 1.5px solid #64748b; background: #e2e8f0; color: #334155; font-size: 0.72rem; font-weight: 800; cursor: pointer; flex-shrink: 0; }
+    .q-multi-btn.active { background: #6d28d9; color: #fff; border-color: #6d28d9; }
+    .q-x-btn { width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid #38bdf8; background: #f0f9ff; color: #0284c7; font-weight: 800; cursor: pointer; flex-shrink: 0; }
+    .q-num-pill { width: 34px; height: 26px; border-radius: 999px; border: 1.5px solid #e879f9; background: #fdf4ff; color: #a21caf; font-size: 0.82rem; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .opt-bubble { width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid #f0abfc; background: #fff; color: #a21caf; font-size: 0.8rem; font-weight: 700; cursor: pointer; flex-shrink: 0; }
+    .opt-bubble.selected { background: #9333ea; border-color: #7e22ce; color: #fff; }
+
     label.check { display: flex; align-items: center; gap: 9px; margin: 8px 0; font-size: 0.93rem; cursor: pointer; }
     input[type="checkbox"] { width: 18px; height: 18px; accent-color: #4f6370; cursor: pointer; }
 
@@ -375,9 +404,10 @@
       </header>
 
       <div id="builder">
-        <form method="post">
+        <form method="post" id="createExamForm" onsubmit="syncCreateBulkKeys()">
           <input type="hidden" name="action" value="create_exam">
           <input type="hidden" name="question_mode" value="pdf">
+          <input type="hidden" name="bulk_keys" id="createBulkKeysHidden">
 
           <section>
             <h2>اطلاعات پایه</h2>
@@ -438,6 +468,7 @@
             </div>
           </section>
 
+          <!-- باکس بارگذاری فایل‌های آزمون (دست‌نخورده) -->
           <section id="uploadFilesSection">
             <h2>بارگذاری فایل‌های آزمون</h2>
 
@@ -491,6 +522,43 @@
                 <button type="button" class="primary" onclick="addExamFileRow()">افزودن به جدول</button>
               </div>
             </div>
+          </section>
+
+          <!-- باکس جدید مدیریت سوالات و پاسخ‌ها (دقیقاً قبل از ثبت آزمون) -->
+          <section id="questionKeysSection">
+            <h2>مدیریت سوالات و پاسخ‌ها</h2>
+
+            <ul class="invite-hints" style="margin-bottom:18px;">
+              <li><span class="hint-check" style="background:#c084fc;">✓</span><span>کاربر گرامی، زمان حذف سوال؛ در صورتی که آزمون برگزار نشده باشد، سوال از لیست حذف خواهد شد و در غیر این صورت به حالت غیر فعال (زرد رنگ) نمایش داده می‌شود و در کارنامه بی‌تأثیر خواهد شد.</span></li>
+              <li><span class="hint-check" style="background:#c084fc;">✓</span><span>پس از حذف سوال در صورتی که مجدداً روی گزینه حذف سوال روی سوال حذف‌شده کلیک کنید به حالت فعال درخواهد آمد.</span></li>
+              <li><span class="hint-check" style="background:#c084fc;">✓</span><span>پس از تغییر وضعیت سوال، در صورتی که آزمون برگزار شده است، مجدداً کارنامه صادر کنید.</span></li>
+              <li><span class="hint-check" style="background:#c084fc;">✓</span><span>برای هر سؤال می‌توانید تا پنج گزینه صحیح مشخص کنید.</span></li>
+              <li><span class="hint-check" style="background:#c084fc;">✓</span><span>پس از ایجاد پاسخنامه و اتمام تغییرات روی دکمه ثبت نهایی کلیک کنید.</span></li>
+            </ul>
+
+            <div class="keys-toolbar">
+              <span>تعداد</span>
+              <input id="qCountInput" class="mini-num" type="number" min="1" max="300" value="45">
+              <span>سوال</span>
+              <input id="optCountInput" class="mini-num" type="number" min="2" max="5" value="4">
+              <span>گزینه‌ای</span>
+              <button type="button" class="btn-green" onclick="rebuildSheet()">+ اضافه کن</button>
+              <span class="muted">|</span>
+              <span>از سوال</span>
+              <input id="rangeFrom" class="mini-num" type="number" min="1">
+              <span>تا سوال</span>
+              <input id="rangeTo" class="mini-num" type="number" min="1">
+              <span>را</span>
+              <button type="button" class="btn-red" onclick="setRangeDisabled(true)">🗑 حذف کن</button>
+              <button type="button" class="btn-purple-sm" onclick="setRangeDisabled(false)">↺ بازگردانی کن</button>
+            </div>
+
+            <div class="keys-toolbar">
+              <button type="button" class="btn-green" onclick="applyKeyString()">🔑 اعمال</button>
+              <input id="keyStringInput" class="key-input" type="text" placeholder="کلید پاسخ‌ها — به عنوان مثال ۱۲۴۲۱۳۴۲۱۱۴۳">
+            </div>
+
+            <div id="sheetGrid" class="sheet-grid-wrap"></div>
           </section>
 
           <div class="row" style="justify-content:flex-start;"><button class="primary" type="submit">ثبت آزمون</button></div>
@@ -692,13 +760,121 @@
     let currentModalExamId = null;
 
     let fileRows = [
-      { id: 1, title: "سوال", type: "سوال", duration: "۴۵", accessDate: "—", fromQ: "۱", toQ: "۴۵", active: true, fileName: "" },
+      { id: 1, title: "سوال", type: "سوال", duration: "۵۰", accessDate: "—", fromQ: "۱", toQ: "۵۰", active: true, fileName: "" },
       { id: 2, title: "پاسخ", type: "پاسخ", duration: "۰", accessDate: "۱۴۰۵/۱۰/۰۴ ۸:۰", fromQ: "—", toQ: "—", active: true, fileName: "" }
     ];
     let editingFileId = null;
 
+    let sheetState = { qCount: 45, optCount: 4, answers: {}, multi: {}, disabled: {} };
+
     function toFaDigits(v) {
       return String(v ?? "").replace(/\d/g, d => "۰۱۲۳۴۵۶۷۸۹"[d]);
+    }
+    function toEnDigits(v) {
+      return String(v ?? "").replace(/[۰-۹]/g, c => "۰۱۲۳۴۵۶۷۸۹".indexOf(c));
+    }
+
+    function initSheetState() {
+      for (let i = 1; i <= sheetState.qCount; i++) {
+        sheetState.answers[i] = [];
+        sheetState.multi[i] = false;
+        sheetState.disabled[i] = false;
+      }
+      renderSheet();
+    }
+
+    function rebuildSheet() {
+      sheetState.qCount = Math.max(1, Math.min(300, parseInt(document.getElementById("qCountInput").value || "45", 10)));
+      sheetState.optCount = Math.max(2, Math.min(5, parseInt(document.getElementById("optCountInput").value || "4", 10)));
+      for (let i = 1; i <= sheetState.qCount; i++) {
+        if (!Array.isArray(sheetState.answers[i])) sheetState.answers[i] = [];
+        if (sheetState.multi[i] === undefined) sheetState.multi[i] = false;
+        if (sheetState.disabled[i] === undefined) sheetState.disabled[i] = false;
+      }
+      renderSheet();
+    }
+
+    function renderSheet() {
+      const wrap = document.getElementById("sheetGrid");
+      if (!wrap) return;
+      wrap.innerHTML = "";
+      for (let q = 1; q <= sheetState.qCount; q++) {
+        const row = document.createElement("div");
+        row.className = "q-row" + (sheetState.disabled[q] ? " disabled-q" : "");
+
+        const multiBtn = document.createElement("button");
+        multiBtn.type = "button";
+        multiBtn.className = "q-multi-btn" + (sheetState.multi[q] ? " active" : "");
+        multiBtn.title = "چندگزینه‌ای";
+        multiBtn.textContent = toFaDigits(sheetState.optCount);
+        multiBtn.onclick = () => { sheetState.multi[q] = !sheetState.multi[q]; renderSheet(); };
+
+        const xBtn = document.createElement("button");
+        xBtn.type = "button";
+        xBtn.className = "q-x-btn";
+        xBtn.title = "حذف / غیرفعال‌سازی سوال";
+        xBtn.textContent = "×";
+        xBtn.onclick = () => { sheetState.disabled[q] = !sheetState.disabled[q]; renderSheet(); };
+
+        const numPill = document.createElement("span");
+        numPill.className = "q-num-pill";
+        numPill.textContent = toFaDigits(q);
+
+        row.append(multiBtn, xBtn, numPill);
+
+        const selectedOpts = sheetState.answers[q] || [];
+        for (let opt = 1; opt <= sheetState.optCount; opt++) {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "opt-bubble" + (selectedOpts.includes(opt) ? " selected" : "");
+          b.textContent = toFaDigits(opt);
+          b.onclick = () => toggleSheetOption(q, opt);
+          row.appendChild(b);
+        }
+        wrap.appendChild(row);
+      }
+    }
+
+    function toggleSheetOption(q, opt) {
+      if (sheetState.disabled[q]) return;
+      const cur = sheetState.answers[q] || [];
+      if (sheetState.multi[q]) {
+        sheetState.answers[q] = cur.includes(opt) ? cur.filter(x => x !== opt) : [...cur, opt].sort();
+      } else {
+        sheetState.answers[q] = (cur.length === 1 && cur[0] === opt) ? [] : [opt];
+      }
+      renderSheet();
+    }
+
+    function setRangeDisabled(val) {
+      const from = parseInt(toEnDigits(document.getElementById("rangeFrom").value || "0"), 10);
+      const to = parseInt(toEnDigits(document.getElementById("rangeTo").value || "0"), 10);
+      if (!from || !to || from > to) return;
+      for (let q = from; q <= Math.min(to, sheetState.qCount); q++) {
+        sheetState.disabled[q] = val;
+      }
+      renderSheet();
+    }
+
+    function applyKeyString() {
+      const raw = toEnDigits(document.getElementById("keyStringInput").value || "");
+      const digits = raw.match(/[1-5]/g) || [];
+      if (!digits.length) return;
+      sheetState.qCount = Math.max(sheetState.qCount, digits.length);
+      document.getElementById("qCountInput").value = sheetState.qCount;
+      digits.forEach((d, idx) => { sheetState.answers[idx + 1] = [parseInt(d, 10)]; });
+      renderSheet();
+    }
+
+    function syncCreateBulkKeys() {
+      const parts = [];
+      for (let q = 1; q <= sheetState.qCount; q++) {
+        if (sheetState.disabled[q]) continue;
+        const opts = sheetState.answers[q] || [];
+        if (opts.length > 0) parts.push(`${q}:${opts[0]}`);
+      }
+      const hidden = document.getElementById("createBulkKeysHidden");
+      if (hidden) hidden.value = parts.join(",");
     }
 
     function toggleNewFileForm() {
@@ -761,7 +937,7 @@
       document.getElementById("newFileFormBox").style.display = "block";
       document.getElementById("nfTitle").value = r.title;
       document.getElementById("nfType").value = r.type;
-      document.getElementById("nfDuration").value = String(r.duration).replace(/[۰-۹]/g, c => "۰۱۲۳۴۵۶۷۸۹".indexOf(c)) || "0";
+      document.getElementById("nfDuration").value = toEnDigits(r.duration) || "0";
       document.getElementById("nfAccessDate").value = r.accessDate === "—" ? "" : r.accessDate;
       document.getElementById("nfFromQ").value = r.fromQ === "—" ? "" : r.fromQ;
       document.getElementById("nfToQ").value = r.toQ === "—" ? "" : r.toQ;
@@ -923,6 +1099,7 @@
       toggleTopRanks();
       switchInviteMode();
       renderExamFilesTable();
+      initSheetState();
     });
   </script>
 </body>
