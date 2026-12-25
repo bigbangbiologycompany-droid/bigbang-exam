@@ -2,34 +2,265 @@
 <html lang="fa" dir="rtl">
 <head>
   <meta charset="utf-8">
-  <title>بیگ بنگ | آزمون‌ها</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ورود و ثبت‌نام | بیگ بنگ زیست</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&display=swap" rel="stylesheet">
   <style>
-    body { background:#0b0b14; color:#f3f4f6; font-family:sans-serif; padding:24px; }
-    .top { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:18px; }
-    .card { background:#151526; border:1px solid #2b2b4a; border-radius:12px; padding:16px; margin-bottom:12px; }
-    a { color:#a78bfa; text-decoration:none; }
+    :root {
+      --bg-base: #f6f5ff;
+      --bg-glow-1: rgba(124, 58, 237, 0.14);
+      --bg-glow-2: rgba(16, 185, 129, 0.08);
+      --surface: rgba(255, 255, 255, 0.97);
+      --surface-soft: #f9f8ff;
+      --ink: #17152b;
+      --muted: #646182;
+      --border: #e2def8;
+      --primary: #6d28d9;
+      --primary-2: #4f46e5;
+      --danger: #dc2626;
+      --shadow: 0 14px 34px rgba(49, 27, 146, 0.09);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 16px;
+      font-family: "Vazirmatn", Tahoma, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 12% 8%, var(--bg-glow-1), transparent 42%),
+        radial-gradient(circle at 88% 18%, rgba(168, 85, 247, 0.12), transparent 38%),
+        radial-gradient(circle at 50% 100%, var(--bg-glow-2), transparent 45%),
+        var(--bg-base);
+    }
+
+    .bb-auth-card {
+      width: 100%;
+      max-width: 450px;
+      padding: 24px;
+      border-radius: 22px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+
+    .bb-login-brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .bb-logo-wrap {
+      width: 74px;
+      height: 74px;
+      border-radius: 50%;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 2px solid #d8b4fe;
+      box-shadow: 0 6px 18px rgba(109, 40, 217, 0.14);
+      background: #120b29;
+    }
+
+    .bb-logo-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .bb-brand-text {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .bb-title {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #2e1065;
+    }
+
+    .bb-tg-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      width: fit-content;
+      padding: 5px 12px;
+      border-radius: 999px;
+      text-decoration: none;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: #4c1d95;
+      background: #f3e8ff;
+      border: 1px solid #d8b4fe;
+      transition: transform 0.15s ease;
+    }
+
+    .bb-tg-link:hover { transform: translateY(-1px); }
+
+    .bb-tg-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #10b981;
+    }
+
+    .bb-auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding: 5px;
+      border-radius: 14px;
+      background: #f3f1ff;
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .bb-tab {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--muted);
+      background: transparent;
+    }
+
+    .bb-tab.active {
+      color: #fff;
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+    }
+
+    .bb-alert {
+      margin-bottom: 14px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--danger);
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+    }
+
+    .bb-auth-form {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .bb-auth-form.active { display: flex; }
+
+    .bb-auth-form input {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid #d5cff5;
+      background: var(--surface-soft);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    .bb-auth-form input:focus {
+      border-color: var(--primary);
+      background: #fff;
+    }
+
+    .bb-submit-btn {
+      margin-top: 4px;
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 800;
+      cursor: pointer;
+      color: #fff;
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+    }
   </style>
 </head>
 <body>
-  <div class="top">
-    <h1>آزمون‌های بیگ بنگ</h1>
-    <div>
-      {% if logged_in_student %}
-        <a href="/panel">پنل من</a> |
-      {% else %}
-        <a href="/login">ورود دانش‌آموز</a> |
-      {% endif %}
-      <a href="/admin">پنل ادمین</a>
+  <div class="bb-auth-card">
+    <div class="bb-login-brand">
+      <div class="bb-logo-wrap">
+        <img
+          src="/static/images/photo_2026-08-14_17-16-28.jpg"
+          alt="لوگوی بیگ بنگ زیست"
+          class="bb-logo-img"
+        >
+      </div>
+
+      <div class="bb-brand-text">
+        <h1 class="bb-title">بیگ بنگ زیست</h1>
+        <a
+          href="https://t.me/BigbangBiology"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="bb-tg-link"
+          dir="ltr"
+        >
+          <span class="bb-tg-dot"></span>
+          <span>@BigbangBiology</span>
+        </a>
+      </div>
     </div>
+
+    {% if error %}
+      <div class="bb-alert">{{ error }}</div>
+    {% endif %}
+
+    <div class="bb-auth-tabs" role="tablist">
+      <button type="button" class="bb-tab {% if auth_tab != 'register' %}active{% endif %}" data-tab="login" onclick="switchAuthTab('login')">
+        ورود به حساب کاربری
+      </button>
+      <button type="button" class="bb-tab {% if auth_tab == 'register' %}active{% endif %}" data-tab="register" onclick="switchAuthTab('register')">
+        ثبت‌نام
+      </button>
+    </div>
+
+    <form method="post" id="authLoginForm" class="bb-auth-form {% if auth_tab != 'register' %}active{% endif %}">
+      <input type="hidden" name="action" value="login">
+      <input type="text" name="phone" placeholder="شماره موبایل" required>
+      <input type="password" name="password" placeholder="رمز عبور" required>
+      <button type="submit" class="bb-submit-btn">ورود به حساب کاربری</button>
+    </form>
+
+    <form method="post" id="authRegisterForm" class="bb-auth-form {% if auth_tab == 'register' %}active{% endif %}">
+      <input type="hidden" name="action" value="register">
+      <input type="text" name="full_name" placeholder="نام و نام خانوادگی" required>
+      <input type="text" name="phone" placeholder="شماره موبایل" required>
+      <input type="text" name="grade_track" placeholder="پایه / رشته (مثلاً دوازدهم تجربی)">
+      <input type="password" name="password" placeholder="رمز عبور" required>
+      <button type="submit" class="bb-submit-btn">ثبت‌نام</button>
+    </form>
   </div>
 
-  {% for e in exams %}
-    <div class="card">
-      <h3><a href="/exam/{{ e.id }}">{{ e.title }}</a></h3>
-      <div>هزینه: {{ e.price }} تومان | شروع: {{ e.start_at or '-' }} | پایان: {{ e.end_at or '-' }}</div>
-    </div>
-  {% else %}
-    <p>هنوز آزمونی ثبت نشده است.</p>
-  {% endfor %}
+  <script>
+    function switchAuthTab(tab) {
+      document.querySelectorAll(".bb-tab").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === tab);
+      });
+      document.getElementById("authLoginForm").classList.toggle("active", tab === "login");
+      document.getElementById("authRegisterForm").classList.toggle("active", tab === "register");
+    }
+  </script>
 </body>
 </html>
