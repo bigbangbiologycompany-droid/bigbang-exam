@@ -16,10 +16,12 @@ from flask import (
     session,
     url_for,
 )
+from werkzeug.middleware.proxy_fix import ProxyFix
 from werkzeug.security import check_password_hash, generate_password_hash
 from werkzeug.utils import secure_filename
 
 app = Flask(__name__)
+app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1, x_prefix=1)
 
 BASE_DIR = Path(__file__).resolve().parent
 DATA_DIR = Path(os.environ.get("DB_PATH", str(BASE_DIR / "data" / "exam.db"))).parent
@@ -27,6 +29,11 @@ DB_PATH = Path(os.environ.get("DB_PATH", str(DATA_DIR / "exam.db")))
 UPLOAD_ROOT = Path(os.environ.get("UPLOAD_ROOT", str(DATA_DIR / "uploads")))
 
 app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "bigbang-biology-dev-secret-key")
+app.config["SESSION_COOKIE_HTTPONLY"] = True
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+app.config["SESSION_COOKIE_SECURE"] = (
+    os.environ.get("HTTPS_COOKIES", "1" if os.environ.get("RAILWAY_ENVIRONMENT") else "0") == "1"
+)
 app.config["MAX_CONTENT_LENGTH"] = 50 * 1024 * 1024  # 50 MB
 
 ADMIN_PHONE = os.environ.get("ADMIN_PHONE", "09000000000")
@@ -233,6 +240,7 @@ def student_panel():
                     (full_name, phone, grade_track, pw_hash),
                 )
                 db.commit()
+                session.permanent = True
                 session["student_phone"] = phone
                 return redirect(url_for("student_panel"))
             else:
@@ -245,6 +253,7 @@ def student_panel():
                     if grade_track and not existing["grade_track"]:
                         db.execute("UPDATE students SET grade_track = ? WHERE phone = ?", (grade_track, phone))
                     db.commit()
+                    session.permanent = True
                     session["student_phone"] = phone
                     return redirect(url_for("student_panel"))
 
@@ -291,6 +300,7 @@ def admin():
             phone = normalize_phone(request.form.get("phone", ""))
             password = (request.form.get("password") or "").strip()
             if phone == normalize_phone(ADMIN_PHONE) and check_password_hash(ADMIN_PASSWORD_HASH, password):
+                session.permanent = True
                 session["is_admin"] = True
                 return redirect(url_for("admin"))
             error = "شماره موبایل یا رمز عبور ادمین اشتباه است."
