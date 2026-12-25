@@ -136,7 +136,7 @@
           </label>
         </div>
 
-        {% set active_invited = enrolled_map.get(selected_invite_exam_id, set()) %}
+        {% set active_invited = enrolled_map.get(selected_invite_exam_id, []) %}
         <div style="max-height:260px; overflow:auto; border:1px solid #2b2b4a; border-radius:8px; padding:10px; margin-bottom:10px;">
           {% for st in students %}
             <label class="check">
