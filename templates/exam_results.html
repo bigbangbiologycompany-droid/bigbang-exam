@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}نتایج | {{ exam.title }}{% endblock %}
+{% block content %}
+  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:18px;">
+    <h1>نتایج آزمون: {{ exam.title }}</h1>
+    <a href="{{ url_for('admin_dashboard') }}" class="btn btn-ghost">بازگشت به پنل</a>
+  </div>
+
+  <div class="card">
+    <table>
+      <thead>
+        <tr>
+          <th>رتبه</th>
+          <th>نام دانش‌آموز</th>
+          <th>شماره</th>
+          <th>درصد</th>
+          <th>صحیح / غلط / نزده</th>
+          <th>کارنامه</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in results %}
+          <tr>
+            <td>{{ loop.index }}</td>
+            <td>{{ r.full_name }}</td>
+            <td>{{ r.phone }}</td>
+            <td class="neon-text">{{ r.percentage }}%</td>
+            <td>{{ r.correct_count }} / {{ r.wrong_count }} / {{ r.blank_count }}</td>
+            <td><a href="{{ url_for('view_report', attempt_id=r.id) }}" class="btn btn-ghost">مشاهده</a></td>
+          </tr>
+        {% else %}
+          <tr><td colspan="6" class="muted">هنوز کسی در این آزمون شرکت نکرده است.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}

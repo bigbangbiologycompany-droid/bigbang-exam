@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}کارنامه | {{ attempt.exam_title }}{% endblock %}
+{% block content %}
+  <div class="card" style="margin-bottom: 22px;">
+    <h2>کارنامه: {{ attempt.exam_title }}</h2>
+    <p class="muted">شرکت‌کننده: {{ attempt.full_name }}</p>
+    <div class="grid" style="margin-top: 16px;">
+      <div class="card"><div class="muted">درصد</div><div class="neon-text" style="font-size:1.6rem; font-weight:800;">{{ attempt.percentage }}%</div></div>
+      <div class="card"><div class="muted">تراز تخمینی</div><div style="font-size:1.6rem; font-weight:800;">{{ taraz }}</div></div>
+      <div class="card"><div class="muted">رتبه</div><div style="font-size:1.6rem; font-weight:800;">{{ rank }} از {{ total_participants }}</div></div>
+      <div class="card"><div class="muted">صحیح / غلط / نزده</div><div style="font-size:1.3rem; font-weight:700;">{{ attempt.correct_count }} / {{ attempt.wrong_count }} / {{ attempt.blank_count }}</div></div>
+    </div>
+  </div>
+
+  {% for q in questions %}
+    {% set user_ans = answers.get(q.id|string, 0) %}
+    <div class="card" style="margin-bottom: 14px;">
+      <p style="font-weight:700;">{{ loop.index }}. {{ q.text }}</p>
+      <p class="muted" style="margin-top:6px;">
+        گزینه شما: {{ user_ans if user_ans else 'نزده' }} | پاسخ صحیح: <span class="neon-text">{{ q.correct_option }}</span>
+      </p>
+      {% if q.explanation %}
+        <p style="margin-top:8px; padding-top:8px; border-top:1px solid var(--border);">پاسخ تشریحی: {{ q.explanation }}</p>
+      {% endif %}
+    </div>
+  {% endfor %}
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}سوالات | {{ exam.title }}{% endblock %}
+{% block content %}
+  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:18px;">
+    <h1>سوالات آزمون: {{ exam.title }}</h1>
+    <a href="{{ url_for('admin_dashboard') }}" class="btn btn-ghost">بازگشت به پنل</a>
+  </div>
+
+  <div class="card" style="margin-bottom: 24px;">
+    <h2 style="margin-bottom: 14px;">افزودن سوال جدید</h2>
+    <form method="post">
+      <div class="field">
+        <label>متن سوال</label>
+        <textarea name="text" rows="3" required></textarea>
+      </div>
+      <div class="grid">
+        <div class="field"><label>گزینه ۱</label><input type="text" name="option_1" required /></div>
+        <div class="field"><label>گزینه ۲</label><input type="text" name="option_2" required /></div>
+        <div class="field"><label>گزینه ۳</label><input type="text" name="option_3" required /></div>
+        <div class="field"><label>گزینه ۴</label><input type="text" name="option_4" required /></div>
+      </div>
+      <div class="grid">
+        <div class="field">
+          <label>گزینه صحیح</label>
+          <select name="correct_option">
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+          </select>
+        </div>
+        <div class="field"><label>مبحث (اختیاری)</label><input type="text" name="topic" /></div>
+        <div class="field"><label>لینک عکس سوال (اختیاری)</label><input type="text" name="image_url" placeholder="https://..." /></div>
+      </div>
+      <div class="field">
+        <label>پاسخ تشریحی (اختیاری)</label>
+        <textarea name="explanation" rows="2"></textarea>
+      </div>
+      <button type="submit" class="btn btn-neon">ذخیره سوال</button>
+    </form>
+  </div>
+
+  {% for q in questions %}
+    <div class="card" style="margin-bottom: 12px;">
+      <strong>{{ loop.index }}. {{ q.text }}</strong>
+      <p class="muted" style="margin-top:6px;">پاسخ صحیح: گزینه {{ q.correct_option }}</p>
+    </div>
+  {% endfor %}
+{% endblock %}

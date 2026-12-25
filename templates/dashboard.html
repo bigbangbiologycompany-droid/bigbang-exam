@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}پنل دانش‌آموز | بیگ بنگ{% endblock %}
+{% block content %}
+  <h1 style="margin-bottom: 18px;">خوش آمدی، {{ session.get('full_name') }}</h1>
+
+  <h2 style="margin-bottom: 12px;">آزمون‌های در دسترس</h2>
+  <div class="grid" style="margin-bottom: 28px;">
+    {% for exam in exams %}
+      <div class="card">
+        <h3>{{ exam.title }}</h3>
+        <p class="muted" style="margin: 8px 0 14px;">{{ exam.q_count }} سوال • {{ exam.duration_minutes }} دقیقه</p>
+        <a href="{{ url_for('take_exam', exam_id=exam.id) }}" class="btn btn-neon">شروع آزمون</a>
+      </div>
+    {% endfor %}
+  </div>
+
+  <div class="card">
+    <h2>تاریخچه کارنامه‌ها</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>آزمون</th>
+          <th>درصد</th>
+          <th>صحیح / غلط / نزده</th>
+          <th>کارنامه</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for a in attempts %}
+          <tr>
+            <td>{{ a.exam_title }}</td>
+            <td class="neon-text">{{ a.percentage }}%</td>
+            <td>{{ a.correct_count }} / {{ a.wrong_count }} / {{ a.blank_count }}</td>
+            <td><a href="{{ url_for('view_report', attempt_id=a.id) }}" class="btn btn-ghost">مشاهده</a></td>
+          </tr>
+        {% else %}
+          <tr><td colspan="4" class="muted">هنوز آزمونی ثبت نکرده‌اید.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}
