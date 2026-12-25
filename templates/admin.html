@@ -425,7 +425,7 @@
           </div>
         </div>
         <div class="actions">
-          <a class="btn" href="{{ url_for('panel') }}" target="_blank" rel="noopener noreferrer">پنل دانش‌آموز</a>
+          <a class="btn" href="{{ url_for('student_panel') }}" target="_blank" rel="noopener noreferrer">پنل دانش‌آموز</a>
           <a class="btn" href="{{ url_for('index') }}">صفحه اصلی</a>
           <a class="btn btn-danger" href="{{ url_for('admin', logout=1) }}">خروج</a>
         </div>
@@ -700,7 +700,7 @@
       <section class="card">
         <div class="card-head">
           <h2 class="card-title"><span class="step-num">+</span>افزودن یا بروزرسانی دانش‌آموز</h2>
-          <a class="btn" href="{{ url_for('panel') }}" target="_blank" rel="noopener noreferrer">باز کردن پنل دانش‌آموز</a>
+          <a class="btn" href="{{ url_for('student_panel') }}" target="_blank" rel="noopener noreferrer">باز کردن پنل دانش‌آموز</a>
         </div>
         <form method="post" class="grid-2">
           <input type="hidden" name="action" value="add_student">
@@ -734,7 +734,7 @@
                     <td class="actions">
                       <a class="btn" href="{{ url_for('edit_exam', exam_id=e['id']) }}">ویرایش و کلید</a>
                       <a class="btn" href="{{ url_for('exam_view', exam_id=e['id']) }}">مشاهده</a>
-                      <a class="btn" href="{{ url_for('panel') }}" target="_blank" rel="noopener noreferrer">پنل دانش‌آموز</a>
+                      <a class="btn" href="{{ url_for('student_panel') }}" target="_blank" rel="noopener noreferrer">پنل دانش‌آموز</a>
                     </td>
                   </tr>
                 {% endfor %}
