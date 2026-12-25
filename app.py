@@ -31,9 +31,7 @@ UPLOAD_ROOT = Path(os.environ.get("UPLOAD_ROOT", str(DATA_DIR / "uploads")))
 app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "bigbang-biology-dev-secret-key")
 app.config["SESSION_COOKIE_HTTPONLY"] = True
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
-app.config["SESSION_COOKIE_SECURE"] = (
-    os.environ.get("HTTPS_COOKIES", "1" if os.environ.get("RAILWAY_ENVIRONMENT") else "0") == "1"
-)
+app.config["SESSION_COOKIE_SECURE"] = False
 app.config["MAX_CONTENT_LENGTH"] = 50 * 1024 * 1024  # 50 MB
 
 ADMIN_PHONE = os.environ.get("ADMIN_PHONE", "09000000000")
