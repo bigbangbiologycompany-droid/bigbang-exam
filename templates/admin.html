@@ -66,7 +66,6 @@
     }
 
     .brand-title { margin: 0; font-size: 1.18rem; font-weight: 800; color: #2e1065; }
-    .brand-sub { font-size: 0.84rem; color: var(--muted); }
 
     .tg-link {
       display: inline-flex;
@@ -260,11 +259,7 @@
       margin: 0;
     }
 
-    .q24-inline-label {
-      font-size: 0.84rem;
-      color: var(--muted);
-      font-weight: 600;
-    }
+    .q24-inline-label { font-size: 0.84rem; color: var(--muted); font-weight: 600; }
 
     .q24-small-input {
       width: 84px !important;
@@ -280,19 +275,9 @@
       border-top: 1px dashed var(--border);
     }
 
-    .q24-sub-title {
-      margin: 0 0 12px;
-      font-size: 0.96rem;
-      font-weight: 800;
-      color: #2e1065;
-    }
+    .q24-sub-title { margin: 0 0 12px; font-size: 0.96rem; font-weight: 800; color: #2e1065; }
 
-    .radio-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
+    .radio-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
 
     .check-item {
       display: flex;
@@ -440,6 +425,7 @@
           </div>
         </div>
         <div class="actions">
+          <a class="btn" href="{{ url_for('panel') }}" target="_blank" rel="noopener noreferrer">پنل دانش‌آموز</a>
           <a class="btn" href="{{ url_for('index') }}">صفحه اصلی</a>
           <a class="btn btn-danger" href="{{ url_for('admin', logout=1) }}">خروج</a>
         </div>
@@ -712,7 +698,10 @@
 
       <!-- افزودن دانش‌آموز -->
       <section class="card">
-        <div class="card-head"><h2 class="card-title"><span class="step-num">+</span>افزودن یا بروزرسانی دانش‌آموز</h2></div>
+        <div class="card-head">
+          <h2 class="card-title"><span class="step-num">+</span>افزودن یا بروزرسانی دانش‌آموز</h2>
+          <a class="btn" href="{{ url_for('panel') }}" target="_blank" rel="noopener noreferrer">باز کردن پنل دانش‌آموز</a>
+        </div>
         <form method="post" class="grid-2">
           <input type="hidden" name="action" value="add_student">
           <div class="field"><label>نام و نام خانوادگی</label><input type="text" name="full_name" placeholder="نام و نام خانوادگی"></div>
@@ -745,6 +734,7 @@
                     <td class="actions">
                       <a class="btn" href="{{ url_for('edit_exam', exam_id=e['id']) }}">ویرایش و کلید</a>
                       <a class="btn" href="{{ url_for('exam_view', exam_id=e['id']) }}">مشاهده</a>
+                      <a class="btn" href="{{ url_for('panel') }}" target="_blank" rel="noopener noreferrer">پنل دانش‌آموز</a>
                     </td>
                   </tr>
                 {% endfor %}
