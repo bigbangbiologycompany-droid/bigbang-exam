@@ -35,26 +35,33 @@ ADMIN_PASSWORD_HASH = generate_password_hash(ADMIN_PASSWORD)
 
 ALLOWED_EXAM_EXTS = {".pdf", ".zip"}
 
+DIGIT_TRANS = str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789")
+PHONE_REGEX = re.compile(r"(?:\+?98|0098|0)?9\d{9}")
+
 
 def normalize_phone(raw: str) -> str:
     if not raw:
         return ""
-    persian_digits = "۰۱۲۳۴۵۶۷۸۹"
-    arabic_digits = "٠١٢٣٤٥٦٧٨٩"
-    out = []
-    for ch in str(raw).strip():
-        if ch in persian_digits:
-            out.append(str(persian_digits.index(ch)))
-        elif ch in arabic_digits:
-            out.append(str(arabic_digits.index(ch)))
-        elif ch.isdigit():
-            out.append(ch)
-    digits = "".join(out)
+    digits = "".join(ch for ch in str(raw).translate(DIGIT_TRANS).strip() if ch.isdigit())
     if digits.startswith("0098") and len(digits) > 4:
         digits = "0" + digits[4:]
     elif digits.startswith("98") and len(digits) == 12:
         digits = "0" + digits[2:]
-    return digits
+    if len(digits) == 10 and digits.startswith("9"):
+        digits = "0" + digits
+    return digits if re.fullmatch(r"09\d{9}", digits) else ""
+
+
+def extract_phones_from_text(text: str) -> set[str]:
+    phones: set[str] = set()
+    if not text:
+        return phones
+    norm_text = str(text).translate(DIGIT_TRANS)
+    for match in PHONE_REGEX.findall(norm_text):
+        clean = normalize_phone(match)
+        if clean:
+            phones.add(clean)
+    return phones
 
 
 def get_db() -> sqlite3.Connection:
@@ -153,7 +160,7 @@ def parse_keys_dict(bulk_keys: str) -> dict[int, int]:
     result: dict[int, int] = {}
     if not bulk_keys:
         return result
-    cleaned = bulk_keys.replace("،", ",")
+    cleaned = bulk_keys.translate(DIGIT_TRANS).replace("،", ",")
     for part in re.split(r"[\n,]+", cleaned):
         item = part.strip()
         if ":" not in item:
@@ -358,30 +365,33 @@ def admin():
             return redirect(url_for("admin", invite_exam_id=exam_id))
 
         if action == "invite_students":
-            exam_id = int(request.form["exam_id"])
+            exam_id_raw = request.form.get("exam_id")
+            if not exam_id_raw:
+                return redirect(url_for("admin"))
+            exam_id = int(exam_id_raw)
             clear_flag = request.form.get("clear_invited") == "1"
 
             db.execute("DELETE FROM enrollments WHERE exam_id = ?", (exam_id,))
-            if not clear_flag:
-                phones = {
-                    normalize_phone(p)
-                    for p in request.form.getlist("invite_phones[]")
-                    if normalize_phone(p)
-                }
+            phones: set[str] = set()
 
-                bulk_phones = request.form.get("bulk_phones", "")
-                for token in bulk_phones.replace("،", ",").replace("\n", ",").split(","):
-                    clean = normalize_phone(token)
-                    if clean and clean.isdigit() and len(clean) >= 10:
+            if not clear_flag:
+                for p in request.form.getlist("invite_phones[]"):
+                    clean = normalize_phone(p)
+                    if clean:
                         phones.add(clean)
+
+                phones |= extract_phones_from_text(request.form.get("bulk_phones", ""))
 
                 invite_file = request.files.get("invite_file")
                 if invite_file and invite_file.filename:
-                    raw = invite_file.stream.read().decode("utf-8-sig", errors="ignore")
-                    for token in raw.replace(";", ",").replace("،", ",").replace("\n", ",").split(","):
-                        clean = normalize_phone(token)
-                        if clean and clean.isdigit() and len(clean) >= 10:
-                            phones.add(clean)
+                    ext = Path(invite_file.filename).suffix.lower()
+                    if ext in {".csv", ".txt"}:
+                        raw = invite_file.stream.read().decode("utf-8-sig", errors="ignore")
+                        reader = csv.reader(io.StringIO(raw))
+                        for row in reader:
+                            phones |= extract_phones_from_text(" ".join(row))
+                    else:
+                        session["invite_flash"] = "فایل اکسل (.xlsx) مستقیم خوانده نشد؛ لطفاً فایل را به صورت CSV ذخیره و دوباره آپلود کنید."
 
                 for phone in phones:
                     db.execute(
@@ -392,7 +402,14 @@ def admin():
                         "INSERT OR IGNORE INTO enrollments (exam_id, phone) VALUES (?, ?)",
                         (exam_id, phone),
                     )
+
             db.commit()
+            if "invite_flash" not in session:
+                session["invite_flash"] = (
+                    "لیست مدعوین پاک شد."
+                    if clear_flag
+                    else f"{len(phones)} دانش‌آموز به آزمون #{exam_id} دعوت شدند."
+                )
             return redirect(url_for("admin", invite_exam_id=exam_id))
 
         if action == "add_student":
@@ -430,10 +447,13 @@ def admin():
     if not selected_invite_exam_id and exams:
         selected_invite_exam_id = exams[0]["id"]
 
+    invite_flash = session.pop("invite_flash", None)
+
     return render_template(
         "admin.html",
         logged_in=True,
         error=error,
+        invite_flash=invite_flash,
         exams=exams,
         students=students,
         enrolled_map=enrolled_map,
