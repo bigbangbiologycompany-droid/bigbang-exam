@@ -2,163 +2,446 @@
 <html lang="fa" dir="rtl">
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>مدیریت آزمون‌ها | بیگ بنگ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&display=swap" rel="stylesheet">
   <style>
-    body { background:#0b0b14; color:#f3f4f6; font-family:sans-serif; padding:24px; }
-    section { background:#151526; border:1px solid #2b2b4a; border-radius:12px; padding:18px; margin-bottom:18px; }
-    .row { display:flex; gap:12px; flex-wrap:wrap; margin-bottom:10px; }
-    input, select, button { padding:8px 10px; border-radius:8px; border:1px solid #35355a; background:#0d0d19; color:#fff; }
-    label.check { display:flex; align-items:center; gap:8px; margin:6px 0; }
-    button.primary { background:#7c3aed; border:none; padding:12px 22px; cursor:pointer; font-weight:bold; }
-    a { color:#a78bfa; text-decoration:none; }
-    #builder { display:none; }
+    :root {
+      --bg-base: #f6f5ff;
+      --bg-glow-1: rgba(124, 58, 237, 0.14);
+      --bg-glow-2: rgba(16, 185, 129, 0.08);
+      --surface: rgba(255, 255, 255, 0.94);
+      --surface-soft: #f9f8ff;
+      --ink: #17152b;
+      --muted: #646182;
+      --border: #e2def8;
+      --primary: #6d28d9;
+      --primary-2: #4f46e5;
+      --accent: #059669;
+      --danger: #dc2626;
+      --shadow: 0 12px 32px rgba(49, 27, 146, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Vazirmatn", Tahoma, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 12% 8%, var(--bg-glow-1), transparent 42%),
+        radial-gradient(circle at 88% 18%, rgba(168, 85, 247, 0.12), transparent 38%),
+        radial-gradient(circle at 50% 100%, var(--bg-glow-2), transparent 45%),
+        var(--bg-base);
+      padding: 28px 18px 60px;
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(125deg, #1b1138 0%, #3b1d7a 55%, #5b21b6 100%);
+      color: #fff;
+      border-radius: 20px;
+      padding: 22px 26px;
+      margin-bottom: 22px;
+      box-shadow: 0 16px 36px rgba(46, 16, 101, 0.22);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .topbar::after {
+      content: "";
+      position: absolute;
+      width: 240px;
+      height: 240px;
+      left: -60px;
+      top: -90px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(52, 211, 153, 0.28), transparent 70%);
+      pointer-events: none;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.45rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .orbit-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.2);
+      border: 1px solid rgba(110, 231, 183, 0.55);
+      color: #a7f3d0;
+    }
+
+    .brand-sub {
+      margin: 4px 0 0;
+      font-size: 0.85rem;
+      color: #ddd6fe;
+    }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      position: relative;
+      z-index: 1;
+    }
+
+    section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    h2 {
+      margin: 0 0 14px;
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: #2e1065;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    h2::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), #34d399);
+      box-shadow: 0 0 0 4px rgba(109, 40, 217, 0.14);
+    }
+
+    .row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    input[type="number"],
+    select {
+      font-family: inherit;
+      font-size: 0.92rem;
+      padding: 10px 13px;
+      border-radius: 12px;
+      border: 1px solid #d5cff5;
+      background: var(--surface-soft);
+      color: var(--ink);
+      outline: none;
+      transition: border-color 0.18s, box-shadow 0.18s, background 0.18s;
+    }
+
+    input:focus, select:focus {
+      background: #fff;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(109, 40, 217, 0.14);
+    }
+
+    input[type="file"] {
+      font-family: inherit;
+      font-size: 0.84rem;
+      color: var(--muted);
+      background: var(--surface-soft);
+      border: 1px dashed #c4b5fd;
+      border-radius: 12px;
+      padding: 7px 10px;
+      max-width: 100%;
+    }
+
+    label.check {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin: 8px 0;
+      font-size: 0.93rem;
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    button, .nav-link {
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      border-radius: 12px;
+      padding: 10px 16px;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 0.14s, box-shadow 0.18s, background 0.18s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    button.primary {
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      color: #fff;
+      border: none;
+      box-shadow: 0 8px 18px rgba(109, 40, 217, 0.25);
+    }
+
+    button.primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 22px rgba(109, 40, 217, 0.34);
+    }
+
+    .nav-link {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+
+    .nav-link:hover { background: rgba(255, 255, 255, 0.2); }
+
+    .nav-link.danger {
+      background: rgba(239, 68, 68, 0.18);
+      border-color: rgba(252, 165, 165, 0.45);
+      color: #fecaca;
+    }
+
+    a.inline-link {
+      color: var(--primary);
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    a.inline-link:hover { text-decoration: underline; }
+
+    .exam-item {
+      border: 1px solid #ece8fc;
+      background: var(--surface-soft);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .muted { color: var(--muted); font-size: 0.85rem; margin-top: 4px; }
+
+    .invite-box {
+      max-height: 270px;
+      overflow: auto;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+
+    .invited-tag {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    #builder { display: none; }
   </style>
 </head>
 <body>
-  {% if not logged_in %}
-    <section style="max-width:420px;">
-      <h1>ورود ادمین</h1>
-      {% if error %}<p style="color:#f87171;">{{ error }}</p>{% endif %}
-      <form method="post">
-        <input name="phone" placeholder="شماره موبایل" required><br><br>
-        <input name="password" type="password" placeholder="رمز عبور" required><br><br>
-        <button class="primary" type="submit">ورود</button>
-      </form>
-    </section>
-  {% else %}
-    <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:14px;">
-      <h1>مدیریت آزمون‌های بیگ بنگ</h1>
-      <div>
-        <button class="primary" type="button" onclick="toggleBuilder()">ساخت و مدیریت آزمون‌ها</button>
-        <a href="/" style="margin-right:12px;">صفحه آزمون‌ها</a>
-        <a href="/admin?logout=1" style="margin-right:12px; color:#f87171;">خروج</a>
+  <div class="container">
+    {% if not logged_in %}
+      <div class="topbar">
+        <div>
+          <h1 class="brand-title">بیگ بنگ <span class="orbit-badge">پنل ادمین</span></h1>
+          <p class="brand-sub">ورود به سامانه مدیریت آزمون‌ها و کارنامه‌ها</p>
+        </div>
       </div>
-    </div>
+      <section style="max-width:440px; margin:0 auto;">
+        <h2>ورود ادمین</h2>
+        {% if error %}<p style="color:var(--danger); font-weight:700;">{{ error }}</p>{% endif %}
+        <form method="post">
+          <div class="row"><input name="phone" placeholder="شماره موبایل" required style="width:100%;"></div>
+          <div class="row"><input name="password" type="password" placeholder="رمز عبور" required style="width:100%;"></div>
+          <button class="primary" type="submit" style="width:100%; justify-content:center;">ورود به داشبورد</button>
+        </form>
+      </section>
+    {% else %}
+      <header class="topbar">
+        <div>
+          <h1 class="brand-title">مدیریت آزمون‌های بیگ بنگ <span class="orbit-badge">LIVE</span></h1>
+          <p class="brand-sub">طراحی آزمون، کنترل دسترسی، دعوت دانش‌آموز و کلیدزنی خودکار</p>
+        </div>
+        <div class="actions">
+          <button class="primary" type="button" onclick="toggleBuilder()">+ ساخت و مدیریت آزمون‌ها</button>
+          <a class="nav-link" href="/">صفحه آزمون‌ها</a>
+          <a class="nav-link danger" href="/admin?logout=1">خروج</a>
+        </div>
+      </header>
 
-    <div id="builder">
-      <form method="post" enctype="multipart/form-data">
-        <input type="hidden" name="action" value="create_exam">
+      <div id="builder">
+        <form method="post" enctype="multipart/form-data">
+          <input type="hidden" name="action" value="create_exam">
 
-        <section>
-          <h2>۱. اطلاعات پایه و فایل‌ها</h2>
+          <section>
+            <h2>۱. اطلاعات پایه و فایل‌ها</h2>
+            <div class="row">
+              <input name="title" placeholder="عنوان آزمون" required style="flex:2; min-width:220px;">
+              <input name="price" type="number" value="0" placeholder="هزینه آزمون (تومان)" style="width:190px;">
+            </div>
+            <div class="row">
+              <select name="question_mode">
+                <option value="pdf">فایل PDF</option>
+                <option value="zip">فایل ZIP</option>
+              </select>
+              <label>فایل سوال: <input type="file" name="question_file" accept=".pdf,.zip"></label>
+              <label>فایل پاسخنامه: <input type="file" name="answer_key_file" accept=".pdf,.zip"></label>
+            </div>
+          </section>
+
+          <section>
+            <h2>۲. دسترسی و تنظیمات آزمون</h2>
+            <label class="check">
+              <input type="checkbox" name="has_negative" checked>
+              آزمون نمره منفی دارد | ضریب:
+              <input type="number" name="neg_ratio" value="3" style="width:80px;">
+            </label>
+            <label class="check"><input type="checkbox" name="registered_only" checked> فقط برای ثبت‌نام‌کننده‌هاست</label>
+            <label class="check"><input type="checkbox" name="absent_access" checked> بعد از آزمون اونایی که غایبن دسترسی دارن</label>
+            <label class="check"><input type="checkbox" name="show_answer_after" checked> کاربر بعد از آزمون بتونه پاسخنامه رو ببینه</label>
+          </section>
+
+          <section>
+            <h2>۳. زمان‌بندی برگزاری</h2>
+            <div class="row">
+              <label>شروع: <input name="start_at" placeholder="1405/10/04 08:00"></label>
+              <label>پایان: <input name="end_at" placeholder="1405/10/04 12:00"></label>
+            </div>
+          </section>
+
+          <section>
+            <h2>۴. کارنامه و تراز</h2>
+            <div class="row">
+              <label>انتشار پاسخنامه: <input name="answer_release_at" placeholder="1405/10/04 13:00"></label>
+              <label>ضریب تراز: <input type="number" name="taraaz_coef" value="1000" style="width:105px;"></label>
+              <label>پایه تراز: <input type="number" name="taraaz_base" value="5000" style="width:105px;"></label>
+            </div>
+            <label class="check"><input type="checkbox" name="show_participants_count" checked> تعداد شرکت‌کننده‌ها در کارنامه</label>
+            <label class="check"><input type="checkbox" name="show_highest_taraaz" checked> بالاترین تراز در کارنامه</label>
+            <label class="check"><input type="checkbox" name="show_rank" checked> رتبه در کارنامه</label>
+          </section>
+
           <div class="row">
-            <input name="title" placeholder="عنوان آزمون" required style="flex:2;">
-            <input name="price" type="number" value="0" placeholder="هزینه آزمون (تومان)">
+            <button class="primary" type="submit">ثبت آزمون</button>
           </div>
-          <div class="row">
-            <select name="question_mode">
-              <option value="pdf">فایل PDF</option>
-              <option value="zip">فایل ZIP</option>
-            </select>
-            <label>فایل سوال: <input type="file" name="question_file" accept=".pdf,.zip"></label>
-            <label>فایل پاسخنامه: <input type="file" name="answer_key_file" accept=".pdf,.zip"></label>
-          </div>
-        </section>
+        </form>
+      </div>
 
-        <section>
-          <h2>۲. دسترسی و تنظیمات آزمون</h2>
-          <label class="check"><input type="checkbox" name="has_negative" checked> آزمون نمره منفی دارد | ضریب: <input type="number" name="neg_ratio" value="3" style="width:70px;"></label>
-          <label class="check"><input type="checkbox" name="registered_only" checked> فقط برای ثبت‌نام‌کننده‌هاست</label>
-          <label class="check"><input type="checkbox" name="absent_access" checked> بعد از آزمون اونایی که غایبن دسترسی دارن</label>
-          <label class="check"><input type="checkbox" name="show_answer_after" checked> کاربر بعد از آزمون بتونه پاسخنامه رو ببینه</label>
-        </section>
-
-        <section>
-          <h2>۳. زمان‌بندی برگزاری</h2>
-          <div class="row">
-            <label>تاریخ و ساعت شروع: <input name="start_at" placeholder="1405/10/04 08:00"></label>
-            <label>تاریخ و ساعت پایان: <input name="end_at" placeholder="1405/10/04 12:00"></label>
-          </div>
-        </section>
-
-        <section>
-          <h2>۴. کارنامه و تراز</h2>
-          <div class="row">
-            <label>ساعت قرارگیری پاسخنامه: <input name="answer_release_at" placeholder="1405/10/04 13:00"></label>
-            <label>ضریب تراز: <input type="number" name="taraaz_coef" value="1000" style="width:90px;"></label>
-            <label>پایه تراز: <input type="number" name="taraaz_base" value="5000" style="width:90px;"></label>
-          </div>
-          <label class="check"><input type="checkbox" name="show_participants_count" checked> تعداد شرکت‌کننده‌ها در کارنامه</label>
-          <label class="check"><input type="checkbox" name="show_highest_taraaz" checked> بالاترین تراز در کارنامه</label>
-          <label class="check"><input type="checkbox" name="show_rank" checked> رتبه در کارنامه</label>
-        </section>
-
-        <button class="primary" type="submit">ثبت آزمون</button>
-      </form>
-    </div>
-
-    <section>
-      <h2>لیست آزمون‌ها</h2>
-      {% for e in exams %}
-        <div style="border-bottom:1px solid #262642; padding:10px 0; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
-          <div>
-            <strong>#{{ e.id }} - {{ e.title }}</strong> ({{ e.price }} تومان | {{ e.start_at or '-' }} تا {{ e.end_at or '-' }})
-            <div style="font-size:13px; color:#a1a1aa;">
-              سوال: {{ 'دارد' if e.question_file else 'ندارد' }} |
-              پاسخنامه: {{ 'دارد' if e.answer_key_file else 'ندارد' }}
+      <section>
+        <h2>لیست آزمون‌ها</h2>
+        {% for e in exams %}
+          <div class="exam-item">
+            <div>
+              <strong>#{{ e.id }} - {{ e.title }}</strong>
+              <span class="muted">({{ e.price }} تومان | {{ e.start_at or '-' }} تا {{ e.end_at or '-' }})</span>
+              <div class="muted">
+                سوال: {{ 'دارد' if e.question_file else 'ندارد' }} |
+                پاسخنامه: {{ 'دارد' if e.answer_key_file else 'ندارد' }}
+              </div>
+            </div>
+            <div>
+              <a class="inline-link" href="/exam/{{ e.id }}">صفحه آزمون</a>
+              <span class="muted"> | </span>
+              <a class="inline-link" href="/admin/exam/{{ e.id }}/edit">ویرایش، فایل‌ها و کلیدزنی</a>
             </div>
           </div>
-          <div>
-            <a href="/exam/{{ e.id }}">صفحه آزمون</a> |
-            <a href="/admin/exam/{{ e.id }}/edit">ویرایش، فایل‌ها و کلیدزنی</a>
-          </div>
-        </div>
-      {% else %}
-        <p style="color:#a1a1aa;">هنوز آزمونی ساخته نشده است.</p>
-      {% endfor %}
-    </section>
+        {% else %}
+          <p class="muted">هنوز آزمونی ساخته نشده است.</p>
+        {% endfor %}
+      </section>
 
-    <section>
-      <h2>افزودن دانش‌آموز به لیست ثابت</h2>
-      <form method="post" class="row">
-        <input type="hidden" name="action" value="add_student">
-        <input name="full_name" placeholder="نام و نام خانوادگی">
-        <input name="phone" placeholder="شماره موبایل (مثلاً 0912...)" required>
-        <input name="grade_track" placeholder="دوازدهم تجربی">
-        <input name="password" type="password" placeholder="رمز عبور ورود به پنل">
-        <button class="primary" type="submit">افزودن</button>
-      </form>
-    </section>
+      <section>
+        <h2>افزودن دانش‌آموز به لیست ثابت</h2>
+        <form method="post" class="row">
+          <input type="hidden" name="action" value="add_student">
+          <input name="full_name" placeholder="نام و نام خانوادگی">
+          <input name="phone" placeholder="شماره موبایل (مثلاً 0912...)" required>
+          <input name="grade_track" placeholder="دوازدهم تجربی">
+          <input name="password" type="password" placeholder="رمز عبور ورود به پنل">
+          <button class="primary" type="submit">افزودن</button>
+        </form>
+      </section>
 
-    <section>
-      <h2>دعوت دانش‌آموزان به آزمون</h2>
-      <form method="post">
-        <input type="hidden" name="action" value="invite_students">
-        <div class="row">
-          <label>انتخاب آزمون:
-            <select name="exam_id" onchange="location.href='/admin?invite_exam_id=' + this.value">
-              {% for e in exams %}
-                <option value="{{ e.id }}" {% if e.id == selected_invite_exam_id %}selected{% endif %}>
-                  #{{ e.id }} - {{ e.title }}
-                </option>
-              {% endfor %}
-            </select>
-          </label>
-        </div>
-
-        {% set active_invited = enrolled_map.get(selected_invite_exam_id, []) %}
-        <div style="max-height:260px; overflow:auto; border:1px solid #2b2b4a; border-radius:8px; padding:10px; margin-bottom:10px;">
-          {% for st in students %}
-            <label class="check">
-              <input type="checkbox" name="invite_phones[]" value="{{ st.phone }}"
-                {% if st.phone in active_invited %}checked{% endif %}>
-              <span>{{ st.full_name or 'بدون نام' }} — {{ st.phone }} {% if st.grade_track %}({{ st.grade_track }}){% endif %}</span>
-              {% if st.phone in active_invited %}
-                <small style="color:#34d399;">[دعوت‌شده]</small>
-              {% endif %}
+      <section>
+        <h2>دعوت دانش‌آموزان به آزمون</h2>
+        <form method="post">
+          <input type="hidden" name="action" value="invite_students">
+          <div class="row">
+            <label>انتخاب آزمون:
+              <select name="exam_id" onchange="location.href='/admin?invite_exam_id=' + this.value">
+                {% for e in exams %}
+                  <option value="{{ e.id }}" {% if e.id == selected_invite_exam_id %}selected{% endif %}>
+                    #{{ e.id }} - {{ e.title }}
+                  </option>
+                {% endfor %}
+              </select>
             </label>
-          {% else %}
-            <p style="color:#a1a1aa;">هنوز دانش‌آموزی در لیست ثابت ثبت نشده است.</p>
-          {% endfor %}
-        </div>
+          </div>
 
-        <div class="row">
-          <input name="bulk_phones" placeholder="افزودن سریع با شماره (جداشده با کاما یا اینتر)" style="flex:1;">
-          <button class="primary" type="submit">ذخیره لیست دعوت</button>
-        </div>
-      </form>
-    </section>
-  {% endif %}
+          {% set active_invited = enrolled_map.get(selected_invite_exam_id, []) %}
+          <div class="invite-box">
+            {% for st in students %}
+              <label class="check">
+                <input type="checkbox" name="invite_phones[]" value="{{ st.phone }}"
+                  {% if st.phone in active_invited %}checked{% endif %}>
+                <span>{{ st.full_name or 'بدون نام' }} — {{ st.phone }} {% if st.grade_track %}({{ st.grade_track }}){% endif %}</span>
+                {% if st.phone in active_invited %}
+                  <span class="invited-tag">دعوت‌شده</span>
+                {% endif %}
+              </label>
+            {% else %}
+              <p class="muted">هنوز دانش‌آموزی در لیست ثابت ثبت نشده است.</p>
+            {% endfor %}
+          </div>
+
+          <div class="row">
+            <input name="bulk_phones" placeholder="افزودن سریع با شماره (جداشده با کاما یا اینتر)" style="flex:1; min-width:240px;">
+            <button class="primary" type="submit">ذخیره لیست دعوت</button>
+          </div>
+        </form>
+      </section>
+    {% endif %}
+  </div>
 
   <script>
     function toggleBuilder() {
