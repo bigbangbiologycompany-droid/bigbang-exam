@@ -1,5 +1,6 @@
 import csv
 import io
+import json
 import os
 import re
 import sqlite3
@@ -90,6 +91,18 @@ def extract_phones_from_text(text: str) -> set[str]:
         if clean:
             phones.add(clean)
     return phones
+
+
+def _parse_optional_int(val) -> int | None:
+    if val is None or val == "":
+        return None
+    cleaned = str(val).translate(DIGIT_TRANS).strip()
+    return int(cleaned) if cleaned.isdigit() else None
+
+
+def _parse_int_default(val, default: int = 0) -> int:
+    parsed = _parse_optional_int(val)
+    return parsed if parsed is not None else default
 
 
 def _connect_sqlite() -> sqlite3.Connection:
@@ -525,9 +538,9 @@ def admin():
             if not title:
                 return redirect(url_for("admin"))
 
-            price = int(request.form.get("price") or 0)
+            price = _parse_int_default(request.form.get("price"), 0)
             has_negative = 1 if request.form.get("has_negative") else 0
-            neg_ratio = int(request.form.get("neg_ratio") or 3)
+            neg_ratio = _parse_int_default(request.form.get("neg_ratio"), 3)
             registered_only = 1 if request.form.get("registered_only") else 0
             same_grade_only = 1 if request.form.get("same_grade_only") else 0
             absent_access = 1 if request.form.get("absent_access") else 0
@@ -546,9 +559,9 @@ def admin():
             show_rank = 1 if request.form.get("show_rank") else 0
             show_highest_taraaz = 1 if request.form.get("show_highest_taraaz") else 0
             show_top_ranks = 1 if request.form.get("show_top_ranks") else 0
-            top_ranks_count = int(request.form.get("top_ranks_count") or 100)
-            taraaz_coef = int(request.form.get("taraaz_coef") or 1000)
-            taraaz_base = int(request.form.get("taraaz_base") or 5000)
+            top_ranks_count = _parse_int_default(request.form.get("top_ranks_count"), 100)
+            taraaz_coef = _parse_int_default(request.form.get("taraaz_coef"), 1000)
+            taraaz_base = _parse_int_default(request.form.get("taraaz_base"), 5000)
 
             file_description = (request.form.get("file_description") or "").strip()
             bulk_keys = (request.form.get("bulk_keys") or "").strip()
@@ -595,6 +608,50 @@ def admin():
                         "VALUES (?, ?, 'answer', ?, ?, 1, 2)",
                         (exam_id, "پاسخنامه تشریحی", file_description, a_path),
                     )
+
+            staged_files = request.files.getlist("staged_files[]")
+            staged_meta_raw = request.form.get("staged_files_meta") or "[]"
+            try:
+                staged_meta = json.loads(staged_meta_raw)
+                if not isinstance(staged_meta, list):
+                    staged_meta = []
+            except Exception:
+                staged_meta = []
+
+            base_order = db.execute(
+                "SELECT COALESCE(MAX(sort_order), 0) AS n FROM exam_files WHERE exam_id = ?",
+                (exam_id,),
+            ).fetchone()["n"]
+
+            for idx, up in enumerate(staged_files):
+                meta = staged_meta[idx] if idx < len(staged_meta) and isinstance(staged_meta[idx], dict) else {}
+                f_title = (meta.get("title") or f"فایل {idx + 1}").strip()
+                f_type = (meta.get("file_type") or "question").strip()
+                f_desc = (meta.get("description") or "").strip()
+                f_duration = _parse_int_default(meta.get("duration_minutes"), 0)
+                f_from = _parse_optional_int(meta.get("question_from"))
+                f_to = _parse_optional_int(meta.get("question_to"))
+                f_access = (meta.get("access_at") or "").strip()
+                f_active = 1 if meta.get("is_active", 1) else 0
+
+                cur_f = db.execute(
+                    """
+                    INSERT INTO exam_files (
+                        exam_id, title, file_type, description, file_path,
+                        duration_minutes, question_from, question_to, access_at, is_active, sort_order
+                    ) VALUES (?, ?, ?, ?, '', ?, ?, ?, ?, ?, ?)
+                    """,
+                    (
+                        exam_id, f_title, f_type, f_desc,
+                        f_duration, f_from, f_to, f_access, f_active, base_order + idx + 1,
+                    ),
+                )
+                rel_path = save_exam_list_file(up, exam_id, cur_f.lastrowid, f_type)
+                if rel_path:
+                    db.execute("UPDATE exam_files SET file_path = ? WHERE id = ?", (rel_path, cur_f.lastrowid))
+                else:
+                    db.execute("DELETE FROM exam_files WHERE id = ?", (cur_f.lastrowid,))
+
             db.commit()
             return redirect(url_for("admin", invite_exam_id=exam_id))
 
@@ -780,15 +837,15 @@ def edit_exam(exam_id: int):
             return redirect(url_for("edit_exam", exam_id=exam_id, saved=1))
 
         title = (request.form.get("title") or exam["title"]).strip()
-        price = int(request.form.get("price") or 0)
+        price = _parse_int_default(request.form.get("price"), 0)
         question_mode = (request.form.get("question_mode") or exam["question_mode"] or "pdf").strip()
         file_description = (request.form.get("file_description") or "").strip()
         start_at = (request.form.get("start_at") or "").strip()
         end_at = (request.form.get("end_at") or "").strip()
         answer_release_at = (request.form.get("answer_release_at") or "").strip()
-        neg_ratio = int(request.form.get("neg_ratio") or 3)
-        taraaz_coef = int(request.form.get("taraaz_coef") or 1000)
-        taraaz_base = int(request.form.get("taraaz_base") or 5000)
+        neg_ratio = _parse_int_default(request.form.get("neg_ratio"), 3)
+        taraaz_coef = _parse_int_default(request.form.get("taraaz_coef"), 1000)
+        taraaz_base = _parse_int_default(request.form.get("taraaz_base"), 5000)
 
         has_negative = 1 if request.form.get("has_negative") else 0
         registered_only = 1 if request.form.get("registered_only") else 0
@@ -858,11 +915,9 @@ def admin_add_exam_file(exam_id: int):
     title = (request.form.get("title") or "").strip()
     file_type = (request.form.get("file_type") or "question").strip()
     description = (request.form.get("description") or "").strip()
-    duration_minutes = int(request.form.get("duration_minutes") or 0)
-    q_from_raw = (request.form.get("question_from") or "").strip()
-    q_to_raw = (request.form.get("question_to") or "").strip()
-    question_from = int(q_from_raw) if q_from_raw.isdigit() else None
-    question_to = int(q_to_raw) if q_to_raw.isdigit() else None
+    duration_minutes = _parse_int_default(request.form.get("duration_minutes"), 0)
+    question_from = _parse_optional_int(request.form.get("question_from"))
+    question_to = _parse_optional_int(request.form.get("question_to"))
     access_at = (request.form.get("access_at") or "").strip()
     is_active = 1 if request.form.get("is_active", "1") else 0
 
@@ -914,11 +969,9 @@ def admin_edit_exam_file(exam_id: int, file_id: int):
     title = (request.form.get("title") or row["title"]).strip()
     file_type = (request.form.get("file_type") or row["file_type"]).strip()
     description = (request.form.get("description") or "").strip()
-    duration_minutes = int(request.form.get("duration_minutes") or 0)
-    q_from_raw = (request.form.get("question_from") or "").strip()
-    q_to_raw = (request.form.get("question_to") or "").strip()
-    question_from = int(q_from_raw) if q_from_raw.isdigit() else None
-    question_to = int(q_to_raw) if q_to_raw.isdigit() else None
+    duration_minutes = _parse_int_default(request.form.get("duration_minutes"), 0)
+    question_from = _parse_optional_int(request.form.get("question_from"))
+    question_to = _parse_optional_int(request.form.get("question_to"))
     access_at = (request.form.get("access_at") or "").strip()
     is_active = 1 if request.form.get("is_active") else 0
 
