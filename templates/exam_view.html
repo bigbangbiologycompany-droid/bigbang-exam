@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ exam.title }} | بیگ بنگ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body { background:#0b0b14; color:#f3f4f6; font-family:"Vazirmatn", Tahoma, sans-serif; padding:24px 16px; margin:0; }
+    .box { background:#151526; border:1px solid #2b2b4a; border-radius:12px; padding:18px; max-width:860px; margin:0 auto 16px; }
+    .meta { display:flex; gap:10px; flex-wrap:wrap; color:#cbd5e1; font-size:13px; margin-bottom:12px; }
+    .badge { padding:4px 10px; border-radius:999px; background:#23233d; border:1px solid #3a3a66; }
+    input, textarea, button { width:100%; margin-top:8px; padding:10px; border-radius:8px; border:1px solid #333; background:#0e0e1a; color:#fff; font-family:inherit; }
+    button.primary { background:#7c3aed; border:none; cursor:pointer; font-weight:700; }
+    .stats-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(160px, 1fr)); gap:10px; margin-top:10px; }
+    .stat-card { background:#0e0e1a; border:1px solid #2b2b4a; border-radius:10px; padding:12px; }
+    a { color:#a78bfa; text-decoration:none; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <a href="{{ url_for('student_panel') }}">← بازگشت به پنل من</a> | <a href="{{ url_for('index') }}">صفحه ورود</a>
+    <h1 style="margin-top:10px;">{{ exam.title }}</h1>
+
+    <div class="meta">
+      <span class="badge">هزینه: {{ exam.price or 0 }} تومان</span>
+      <span class="badge">شروع: {{ exam.start_at or '-' }}</span>
+      <span class="badge">پایان: {{ exam.end_at or '-' }}</span>
+      <span class="badge">نمره منفی: {{ 'دارد (ضریب ' ~ exam.neg_ratio ~ ')' if exam.has_negative else 'ندارد' }}</span>
+    </div>
+
+    {% if message %}<p style="color:#34d399; font-weight:bold;">{{ message }}</p>{% endif %}
+    {% if error %}<p style="color:#f87171; font-weight:bold;">{{ error }}</p>{% endif %}
+
+    {% if exam.question_file and can_view_questions %}
+      <p><a href="{{ url_for('uploaded_file', rel_path=exam.question_file) }}" target="_blank" rel="noopener noreferrer" style="color:#34d399; font-weight:bold;">دانلود / مشاهده فایل سوالات</a></p>
+    {% endif %}
+
+    {% if exam.answer_key_file and answer_ready %}
+      <p><a href="{{ url_for('uploaded_file', rel_path=exam.answer_key_file) }}" target="_blank" rel="noopener noreferrer" style="color:#a78bfa; font-weight:bold;">مشاهده / دانلود پاسخنامه تشریحی</a></p>
+    {% endif %}
+
+    {% if student %}
+      <form method="post" style="margin-top:14px;">
+        <label>پاسخ‌ها (مثلاً 1:2, 2:4, 3:1)</label>
+        <textarea name="answers_text" rows="4" required>{{ submission.answers_text if submission else '' }}</textarea>
+        <button class="primary" type="submit">ثبت و تصحیح پاسخنامه</button>
+      </form>
+    {% else %}
+      <p style="color:#fbbf24;">برای ثبت پاسخنامه ابتدا از <a href="{{ url_for('student_panel') }}">پنل دانش‌آموز</a> وارد شوید.</p>
+    {% endif %}
+  </div>
+
+  {% if submission %}
+    <div class="box">
+      <h2>کارنامه شما</h2>
+      <div class="stats-grid">
+        <div class="stat-card"><div style="color:#94a3b8; font-size:13px;">نمره</div><div style="font-size:22px; font-weight:bold; color:#a78bfa;">{{ '%.2f'|format(submission.score) }}</div></div>
+        {% if user_report %}
+          <div class="stat-card"><div style="color:#94a3b8; font-size:13px;">تراز</div><div style="font-size:22px; font-weight:bold; color:#34d399;">{{ user_report.taraaz }}</div></div>
+          {% if exam.show_rank %}<div class="stat-card"><div style="color:#94a3b8; font-size:13px;">رتبه</div><div style="font-size:22px; font-weight:bold;">{{ user_report.rank or '-' }}</div></div>{% endif %}
+        {% endif %}
+        {% if exam.show_participants_count %}<div class="stat-card"><div style="color:#94a3b8; font-size:13px;">شرکت‌کنندگان</div><div style="font-size:22px; font-weight:bold;">{{ participants_count }}</div></div>{% endif %}
+        {% if exam.show_highest_taraaz and highest_taraaz is not none %}<div class="stat-card"><div style="color:#94a3b8; font-size:13px;">بالاترین تراز</div><div style="font-size:22px; font-weight:bold; color:#34d399;">{{ highest_taraaz }}</div></div>{% endif %}
+      </div>
+      {% if grade_stats %}
+        <p style="color:#cbd5e1; margin-top:12px;">درست: <strong>{{ grade_stats.correct }}</strong> | غلط: <strong>{{ grade_stats.wrong }}</strong> | سفید: <strong>{{ grade_stats.blank }}</strong></p>
+      {% endif %}
+    </div>
+  {% endif %}
+</body>
+</html>
