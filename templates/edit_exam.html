@@ -3,457 +3,556 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>بارگذاری فایل‌های آزمون | بیگ بنگ</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <title>ویرایش آزمون — {{ exam.title }}</title>
   <style>
-    :root {
-      --bg-base: #f6f5ff;
-      --bg-glow-1: rgba(124, 58, 237, 0.14);
-      --bg-glow-2: rgba(16, 185, 129, 0.08);
-      --surface: #ffffff;
-      --surface-soft: #f9f8ff;
-      --ink: #17152b;
-      --muted: #646182;
-      --line: #d6d6dc;
-      --border: #e2def8;
-      --primary: #6d28d9;
-      --primary-2: #9333ea;
-      --cancel: #f59e0b;
-      --next: #22c55e;
-      --prev: #64748b;
-      --shadow: 0 12px 32px rgba(49, 27, 146, 0.08);
-    }
-
-    *, *::before, *::after { box-sizing: border-box; }
-
     body {
+      font-family: Tahoma, Vazirmatn, sans-serif;
+      background: #f5f6fa;
+      color: #1f2937;
       margin: 0;
-      min-height: 100vh;
-      font-family: "Vazirmatn", Tahoma, sans-serif;
-      color: var(--ink);
-      background:
-        radial-gradient(circle at 12% 8%, var(--bg-glow-1), transparent 42%),
-        radial-gradient(circle at 88% 18%, rgba(168, 85, 247, 0.12), transparent 38%),
-        radial-gradient(circle at 50% 100%, var(--bg-glow-2), transparent 45%),
-        var(--bg-base);
-      padding: 28px 18px 60px;
+      padding: 24px;
     }
-
-    .container { max-width: 1140px; margin: 0 auto; }
-
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .card {
+      background: #fff;
+      border-radius: 14px;
+      padding: 22px;
+      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+    }
     .topbar {
-      background: linear-gradient(125deg, #1b1138 0%, #3b1d7a 55%, #5b21b6 100%);
-      color: #fff;
-      border-radius: 20px;
-      padding: 18px 24px;
-      margin-bottom: 20px;
-      box-shadow: 0 16px 36px rgba(46, 16, 101, 0.2);
       display: flex;
       justify-content: space-between;
       align-items: center;
-      flex-wrap: wrap;
       gap: 12px;
+      flex-wrap: wrap;
     }
-    .topbar h1 { margin: 0; font-size: 1.25rem; font-weight: 800; }
     .topbar a {
-      color: #fff; text-decoration: none; font-size: 0.9rem; font-weight: 700;
-      padding: 8px 14px; border-radius: 10px; background: rgba(255, 255, 255, 0.14);
-      border: 1px solid rgba(255, 255, 255, 0.24);
+      text-decoration: none;
+      color: #4f46e5;
+      font-weight: 700;
     }
-
-    .card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 16px; padding: 26px 30px; margin-bottom: 20px; box-shadow: var(--shadow);
+    .alert-ok {
+      background: #ecfdf5;
+      color: #065f46;
+      border: 1px solid #a7f3d0;
+      padding: 10px 14px;
+      border-radius: 10px;
+      margin-bottom: 14px;
     }
-    .card-header-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 22px; }
-    .card-title { margin: 0; font-size: 1.15rem; font-weight: 800; color: #1f1d33; }
-
-    .files-list { min-height: 140px; border: 1px dashed #dcd6f7; background: var(--surface-soft); border-radius: 14px; padding: 16px; margin-bottom: 20px; }
-    .file-item { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding: 12px 14px; background: #fff; border: 1px solid var(--border); border-radius: 12px; margin-bottom: 10px; }
-    .file-item:last-child { margin-bottom: 0; }
-
-    .btn-insert { background: linear-gradient(135deg, #8b1fa9, var(--primary-2)); color: #fff; border: none; border-radius: 6px; padding: 10px 22px; font-family: inherit; font-size: 0.92rem; font-weight: 700; cursor: pointer; }
-    .wizard-footer { display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 22px; }
-    .btn-prev { background: var(--prev); color: #fff; border: none; border-radius: 6px; padding: 9px 18px; font-family: inherit; font-weight: 700; cursor: pointer; }
-    .btn-cancel { background: var(--cancel); color: #fff; border: none; border-radius: 6px; padding: 9px 22px; font-family: inherit; font-weight: 700; text-decoration: none; cursor: pointer; }
-    .btn-next { background: var(--next); color: #fff; border: none; border-radius: 6px; padding: 9px 20px; font-family: inherit; font-weight: 700; cursor: pointer; }
-
-    .underline-group { margin-bottom: 24px; }
-    .underline-input, .underline-select {
-      width: 100%; border: none; border-bottom: 1.5px solid var(--line); background: transparent;
-      padding: 10px 4px; font-family: inherit; font-size: 0.96rem; color: var(--ink); outline: none;
+    .alert-err {
+      background: #fef2f2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
+      padding: 10px 14px;
+      border-radius: 10px;
+      margin-bottom: 14px;
     }
-    .underline-input:focus, .underline-select:focus { border-bottom-color: var(--primary); }
-
-    .file-row { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; margin-bottom: 24px; }
-    .file-picker { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    input[type="file"].hidden-file { display: none; }
-    .btn-choose { background: #e5e7eb; color: #111827; border: 1px solid #9ca3af; border-radius: 4px; padding: 5px 12px; font-family: inherit; font-size: 0.86rem; cursor: pointer; }
-
-    .form-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }
-    .btn-submit { background: linear-gradient(135deg, var(--primary), var(--primary-2)); color: #fff; border: none; border-radius: 8px; padding: 10px 24px; font-family: inherit; font-size: 0.92rem; font-weight: 700; cursor: pointer; }
-
-    .alert-ok { background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; padding: 12px 16px; border-radius: 12px; margin-bottom: 16px; font-weight: 700; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
-    .box-input { width: 100%; font-family: inherit; font-size: 0.92rem; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-soft); color: var(--ink); }
-
-    .hints-list { list-style: none; padding: 0; margin: 0 0 18px; display: flex; flex-direction: column; gap: 7px; font-size: 0.88rem; color: #4b5563; }
-    .hints-list li { display: flex; align-items: flex-start; gap: 8px; }
-    .check-badge { width: 18px; height: 18px; border-radius: 50%; background: #c084fc; color: #fff; font-size: 0.72rem; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px; }
-
-    .toolbar-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; font-size: 0.9rem; }
-    .mini-num { width: 68px; text-align: center; padding: 6px 8px; border-radius: 6px; border: 1px solid #cbd5e1; font-family: inherit; font-weight: 700; background: #fff; }
-    .btn-green { background: #22c55e; color: #fff; border: none; border-radius: 6px; padding: 7px 14px; font-family: inherit; font-weight: 700; cursor: pointer; }
-    .btn-red { background: #ef4444; color: #fff; border: none; border-radius: 6px; padding: 7px 14px; font-family: inherit; font-weight: 700; cursor: pointer; }
-    .btn-purple { background: #8b1fa9; color: #fff; border: none; border-radius: 6px; padding: 7px 14px; font-family: inherit; font-weight: 700; cursor: pointer; }
-    .key-input { flex: 1; min-width: 240px; max-width: 440px; padding: 8px 12px; border-radius: 6px; border: 1px solid #cbd5e1; font-family: inherit; }
-
-    .sheet-grid-wrap { background: #efefef; border-radius: 12px; padding: 18px; display: grid; grid-template-columns: repeat(3, minmax(260px, 1fr)); gap: 14px 24px; max-height: 540px; overflow: auto; }
-    @media (max-width: 900px) { .sheet-grid-wrap { grid-template-columns: 1fr; } }
-
-    .q-row { display: flex; align-items: center; gap: 6px; padding: 4px 6px; border-radius: 8px; }
-    .q-row.disabled-q { background: #fef08a; opacity: 0.88; }
-    .q-multi-btn { width: 26px; height: 26px; border-radius: 7px; border: 1.5px solid #64748b; background: #e2e8f0; color: #334155; font-size: 0.72rem; font-weight: 800; cursor: pointer; flex-shrink: 0; }
-    .q-multi-btn.active { background: #6d28d9; color: #fff; border-color: #6d28d9; }
-    .q-x-btn { width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid #38bdf8; background: #f0f9ff; color: #0284c7; font-weight: 800; cursor: pointer; flex-shrink: 0; }
-    .q-num-pill { width: 34px; height: 26px; border-radius: 999px; border: 1.5px solid #e879f9; background: #fdf4ff; color: #a21caf; font-size: 0.82rem; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
-    .opt-bubble { width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid #f0abfc; background: #fff; color: #a21caf; font-size: 0.8rem; font-weight: 700; cursor: pointer; flex-shrink: 0; }
-    .opt-bubble.selected { background: #9333ea; border-color: #7e22ce; color: #fff; }
-
-    .muted { color: var(--muted); font-size: 0.86rem; }
-    .hidden-step { display: none; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 14px;
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    input[type="text"],
+    input[type="number"],
+    select,
+    textarea {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 10px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 13px;
+      background: #fff;
+    }
+    textarea {
+      min-height: 110px;
+      resize: vertical;
+    }
+    .checks {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin: 14px 0;
+    }
+    .checks label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 500;
+      margin: 0;
+      cursor: pointer;
+    }
+    .btn {
+      border: 0;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-primary {
+      background: #7e22ce;
+      color: #fff;
+    }
+    .btn-save {
+      background: #2563eb;
+      color: #fff;
+    }
+    .btn-danger {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+    .btn-muted {
+      background: #e5e7eb;
+      color: #1f2937;
+    }
+    .files-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .notes {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 18px 0;
+      font-size: 13px;
+      line-height: 1.9;
+      color: #374151;
+    }
+    .notes li::before {
+      content: "✓ ";
+      color: #9333ea;
+      font-weight: 700;
+    }
+    .notes .warn {
+      color: #dc2626;
+      font-weight: 700;
+    }
+    .table-wrap {
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th, td {
+      padding: 12px 10px;
+      border-bottom: 1px solid #e5e7eb;
+      text-align: center;
+      white-space: nowrap;
+    }
+    th {
+      color: #111827;
+      font-weight: 700;
+      background: #fafafa;
+    }
+    .check-ok {
+      color: #16a34a;
+      font-weight: 700;
+      font-size: 16px;
+    }
+    .link-view {
+      color: #2563eb;
+      text-decoration: none;
+      font-weight: 700;
+    }
+    .actions-cell {
+      display: inline-flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .icon-btn {
+      background: transparent;
+      border: 0;
+      cursor: pointer;
+      font-size: 15px;
+      padding: 4px 6px;
+      border-radius: 6px;
+    }
+    .icon-btn:hover {
+      background: #f3f4f6;
+    }
+    .footer-action {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 16px;
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 999;
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 640px;
+      background: #fff;
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.22);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .modal-title {
+      margin: 0 0 18px 0;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #e5e7eb;
+      font-size: 17px;
+    }
+    .field {
+      margin-bottom: 14px;
+    }
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 18px;
+    }
   </style>
 </head>
 <body>
-  {% set key_rows = keys | default([]) %}
   <div class="container">
-    <header class="topbar">
-      <h1>ویرایش آزمون #{{ exam.id }} — {{ exam.title }}</h1>
-      <div style="display:flex; gap:10px; flex-wrap:wrap;">
-        <a href="{{ url_for('exam_view', exam_id=exam.id) }}">مشاهده آزمون</a>
-        <a href="{{ url_for('admin') }}">بازگشت به پنل ادمین</a>
+    <div class="card topbar">
+      <div>
+        <h2 style="margin:0;">ویرایش آزمون: {{ exam.title }}</h2>
+        <small style="color:#6b7280;">شناسه آزمون: #{{ exam.id }}</small>
       </div>
-    </header>
+      <a href="{{ url_for('admin') }}">← بازگشت به پنل ادمین</a>
+    </div>
 
     {% if saved %}
       <div class="alert-ok">تغییرات با موفقیت ذخیره شد.</div>
     {% endif %}
+    {% if file_error == "file" %}
+      <div class="alert-err">عنوان فایل و انتخاب فایل (PDF یا ZIP) الزامی است.</div>
+    {% elif file_error == "ext" %}
+      <div class="alert-err">فرمت فایل مجاز نیست؛ فقط PDF و ZIP پذیرفته می‌شود.</div>
+    {% endif %}
 
-    <section id="stepFilesList" class="card">
-      <div class="card-header-row">
-        <h2 class="card-title">بارگذاری فایل‌های آزمون</h2>
+    <!-- بارگذاری فایل‌های آزمون (چندفایله مطابق عکس‌ها) -->
+    <section class="card" id="files-section">
+      <div class="files-header">
+        <h3 style="margin:0;">بارگذاری فایل‌های آزمون</h3>
       </div>
 
-      <div class="files-list">
-        {% if exam.question_file %}
-          <div class="file-item">
-            <div>
-              <strong>دفترچه سوال</strong>
-              <div class="muted">{{ exam.question_file }}</div>
-            </div>
-            <a href="{{ url_for('uploaded_file', rel_path=exam.question_file) }}" target="_blank" rel="noopener noreferrer" style="color:var(--primary); font-weight:700; text-decoration:none;">مشاهده فایل</a>
-          </div>
-        {% endif %}
+      <ul class="notes">
+        <li>کاربر گرامی، زمان ثبت فایل سوال مدت زمان نمایش هر فایل را اینگونه تعیین کنید: در صورتی که آزمون شما یک فایل سوال دارد زمان نمایش آن برابر با زمان کل آزمون و در حالت چند دفترچه ای مجموع زمان همه فایل سوالات باید برابر با زمان آزمون باشد.</li>
+        <li>فایل‌ها با ترتیب ثبت نمایش داده می‌شوند.</li>
+        <li>در حالت چند دفترچه ای و با نوع برگزاری شناور تنظیمات تایمر باید روی گزینه «عدم توقف تایمر در صورت خروج از پنل آزمون» قرار گیرد.</li>
+        <li>در حالت چند دفترچه ای در زمان ثبت یا ویرایش هر فایل سوال، رنج سوالات (مقادیر از سوال و تا سوال) را مشخص کنید.</li>
+        <li>فایل‌های آپلود شده <span class="warn">حداکثر تا یک سال</span> بر روی سرور نگهداری می‌شود. لطفاً در صورت نیاز، از نسخه‌ای از فایل‌ها در سیستم شخصی‌تان نگهداری کنید.</li>
+      </ul>
 
-        {% if exam.answer_key_file %}
-          <div class="file-item">
-            <div>
-              <strong>پاسخنامه تشریحی / کلید</strong>
-              <div class="muted">{{ exam.answer_key_file }}</div>
-            </div>
-            <a href="{{ url_for('uploaded_file', rel_path=exam.answer_key_file) }}" target="_blank" rel="noopener noreferrer" style="color:var(--primary); font-weight:700; text-decoration:none;">مشاهده فایل</a>
-          </div>
-        {% endif %}
-
-        {% if not exam.question_file and not exam.answer_key_file %}
-          <p class="muted" style="text-align:center; margin:38px 0;">هنوز فایلی برای این آزمون بارگذاری نشده است. برای افزودن روی «درج فایل جدید» بزنید.</p>
-        {% endif %}
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ردیف</th>
+              <th>عنوان فایل</th>
+              <th>نوع فایل</th>
+              <th>زمان نمایش (دقیقه)</th>
+              <th>تاریخ دسترسی</th>
+              <th>از سوال</th>
+              <th>تا سوال</th>
+              <th>فعال</th>
+              <th>مشاهده فایل</th>
+              <th>عملیات</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for f in exam_files %}
+              <tr>
+                <td>{{ loop.index }}</td>
+                <td>{{ f.title }}</td>
+                <td>
+                  {% if f.file_type == "answer" %}
+                    پاسخ
+                  {% elif f.file_type == "key" %}
+                    کلید
+                  {% else %}
+                    سوال
+                  {% endif %}
+                </td>
+                <td>{{ f.duration_minutes or 0 }}</td>
+                <td>{{ f.access_at or "" }}</td>
+                <td>{{ f.question_from if f.question_from is not none else "" }}</td>
+                <td>{{ f.question_to if f.question_to is not none else "" }}</td>
+                <td>
+                  {% if f.is_active %}
+                    <span class="check-ok">✓</span>
+                  {% else %}
+                    <span style="color:#9ca3af;">—</span>
+                  {% endif %}
+                </td>
+                <td>
+                  {% if f.file_path %}
+                    <a class="link-view" href="{{ url_for('uploaded_file', filename=f.file_path) }}" target="_blank">مشاهده فایل</a>
+                  {% else %}
+                    —
+                  {% endif %}
+                </td>
+                <td>
+                  <div class="actions-cell">
+                    <button
+                      type="button"
+                      class="icon-btn"
+                      title="ویرایش"
+                      onclick='openEditFileModal(
+                        {{ f.id }},
+                        {{ (f.title or "")|tojson }},
+                        {{ (f.file_type or "question")|tojson }},
+                        {{ (f.description or "")|tojson }},
+                        {{ f.duration_minutes or 0 }},
+                        {{ f.question_from if f.question_from is not none else "null" }},
+                        {{ f.question_to if f.question_to is not none else "null" }},
+                        {{ (f.access_at or "")|tojson }},
+                        {{ f.is_active or 0 }}
+                      )'
+                    >✏️</button>
+                    <form
+                      method="post"
+                      action="{{ url_for('admin_delete_exam_file', exam_id=exam.id, file_id=f.id) }}"
+                      style="display:inline;"
+                      onsubmit="return confirm('این فایل حذف شود؟');"
+                    >
+                      <button type="submit" class="icon-btn" title="حذف">🗑️</button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            {% else %}
+              <tr>
+                <td colspan="10" style="color:#6b7280;">هنوز فایلی برای این آزمون ثبت نشده است.</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
       </div>
 
-      <div style="display:flex; justify-content:flex-end;">
-        <button type="button" class="btn-insert" onclick="goStep(2)">درج فایل جدید</button>
-      </div>
-
-      <div class="wizard-footer">
-        <button type="button" class="btn-prev" onclick="location.href='{{ url_for('admin') }}'">← مرحله قبل</button>
-        <a class="btn-cancel" href="{{ url_for('admin') }}">انصراف</a>
-        <button type="button" class="btn-next" onclick="goStep(2)">مرحله بعد ←</button>
+      <div class="footer-action">
+        <button type="button" class="btn btn-primary" onclick="openAddFileModal()">درج فایل جدید</button>
       </div>
     </section>
 
-    <section id="stepFileForm" class="card hidden-step">
-      <div class="card-header-row">
-        <h2 class="card-title">ثبت / ویرایش فایل آزمون</h2>
-        <button type="button" class="btn-prev" onclick="goStep(1)">← بازگشت به لیست فایل‌ها</button>
+    <!-- تنظیمات عمومی آزمون -->
+    <form class="card" method="post" enctype="multipart/form-data">
+      <input type="hidden" name="action" value="update_exam">
+      <h3 style="margin-top:0;">تنظیمات عمومی آزمون</h3>
+
+      <div class="grid">
+        <div>
+          <label>عنوان آزمون</label>
+          <input type="text" name="title" value="{{ exam.title }}" required>
+        </div>
+        <div>
+          <label>قیمت (تومان)</label>
+          <input type="number" name="price" value="{{ exam.price or 0 }}">
+        </div>
+        <div>
+          <label>نوع سوالات</label>
+          <select name="question_mode">
+            <option value="pdf" {% if exam.question_mode == "pdf" %}selected{% endif %}>PDF / فایل</option>
+            <option value="multi_pdf" {% if exam.question_mode == "multi_pdf" %}selected{% endif %}>چند دفترچه‌ای</option>
+          </select>
+        </div>
+        <div>
+          <label>ضریب منفی (مخرج کسر)</label>
+          <input type="number" name="neg_ratio" value="{{ exam.neg_ratio or 3 }}">
+        </div>
+        <div>
+          <label>شروع آزمون</label>
+          <input type="text" name="start_at" value="{{ exam.start_at or '' }}">
+        </div>
+        <div>
+          <label>پایان آزمون</label>
+          <input type="text" name="end_at" value="{{ exam.end_at or '' }}">
+        </div>
+        <div>
+          <label>زمان انتشار پاسخنامه</label>
+          <input type="text" name="answer_release_at" value="{{ exam.answer_release_at or '' }}">
+        </div>
+        <div>
+          <label>ضریب تراز</label>
+          <input type="number" name="taraaz_coef" value="{{ exam.taraaz_coef or 1000 }}">
+        </div>
+        <div>
+          <label>مبنای تراز</label>
+          <input type="number" name="taraaz_base" value="{{ exam.taraaz_base or 5000 }}">
+        </div>
       </div>
 
-      <form method="post" enctype="multipart/form-data">
-        <input type="hidden" name="action" value="update_exam">
+      <div class="checks">
+        <label><input type="checkbox" name="has_negative" {% if exam.has_negative %}checked{% endif %}> نمره منفی دارد</label>
+        <label><input type="checkbox" name="registered_only" {% if exam.registered_only %}checked{% endif %}> فقط ثبت‌نام‌شده‌ها</label>
+        <label><input type="checkbox" name="absent_access" {% if exam.absent_access %}checked{% endif %}> دسترسی غایبین</label>
+        <label><input type="checkbox" name="show_answer_after" {% if exam.show_answer_after %}checked{% endif %}> نمایش پاسخ بعد از آزمون</label>
+        <label><input type="checkbox" name="show_participants_count" {% if exam.show_participants_count %}checked{% endif %}> نمایش تعداد شرکت‌کنندگان</label>
+        <label><input type="checkbox" name="show_highest_taraaz" {% if exam.show_highest_taraaz %}checked{% endif %}> نمایش بالاترین تراز</label>
+        <label><input type="checkbox" name="show_rank" {% if exam.show_rank %}checked{% endif %}> نمایش رتبه</label>
+      </div>
 
-        <div class="underline-group">
-          <input class="underline-input" type="text" name="title" value="{{ exam.title }}" placeholder="عنوان فایل" required>
+      <div class="field">
+        <label>توضیحات کلی فایل‌ها</label>
+        <input type="text" name="file_description" value="{{ exam.file_description or '' }}">
+      </div>
+
+      <div class="grid">
+        <div>
+          <label>فایل قدیمی دفترچه (سازگاری)</label>
+          <input type="file" name="question_file" accept=".pdf,.zip">
+          {% if exam.question_file %}
+            <label style="margin-top:6px;font-weight:400;">
+              <input type="checkbox" name="remove_question_file" value="1"> حذف فایل قدیمی دفترچه
+            </label>
+          {% endif %}
+        </div>
+        <div>
+          <label>فایل قدیمی پاسخنامه (سازگاری)</label>
+          <input type="file" name="answer_key_file" accept=".pdf,.zip">
+          {% if exam.answer_key_file %}
+            <label style="margin-top:6px;font-weight:400;">
+              <input type="checkbox" name="remove_answer_key_file" value="1"> حذف فایل قدیمی پاسخنامه
+            </label>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="footer-action">
+        <button type="submit" class="btn btn-save">ذخیره تنظیمات آزمون</button>
+      </div>
+    </form>
+
+    <!-- کلید سوالات -->
+    <form class="card" method="post">
+      <input type="hidden" name="action" value="save_keys">
+      <h3 style="margin-top:0;">کلید سوالات ({{ keys|length }} سوال)</h3>
+      <textarea name="bulk_keys" placeholder="مثال: 1:2, 2:4, 3:1">{{ exam.bulk_keys or '' }}</textarea>
+      <div class="footer-action">
+        <button type="submit" class="btn btn-save">ذخیره کلید و محاسبه مجدد نمرات</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- مودال ثبت / ویرایش فایل آزمون -->
+  <div id="examFileModal" class="modal-backdrop" onclick="if(event.target===this) closeFileModal()">
+    <div class="modal-card">
+      <h3 id="fileModalTitle" class="modal-title">ثبت / ویرایش فایل آزمون</h3>
+      <form id="examFileForm" method="post" enctype="multipart/form-data" action="{{ url_for('admin_add_exam_file', exam_id=exam.id) }}">
+        <div class="field">
+          <label for="f_title">عنوان فایل</label>
+          <input type="text" name="title" id="f_title" required>
         </div>
 
-        <div class="underline-group">
-          <select class="underline-select" name="question_mode">
-            <option value="pdf" {% if exam.question_mode == 'pdf' %}selected{% endif %}>نوع فایل — PDF (دفترچه سوال)</option>
-            <option value="zip" {% if exam.question_mode == 'zip' %}selected{% endif %}>نوع فایل — ZIP (بسته سوال و ضمیمه)</option>
+        <div class="field">
+          <label for="f_type">نوع فایل</label>
+          <select name="file_type" id="f_type">
+            <option value="question">سوال</option>
+            <option value="answer">پاسخ</option>
+            <option value="key">کلید</option>
           </select>
         </div>
 
-        <div class="underline-group">
-          <input class="underline-input" type="text" name="file_description" value="{{ exam.file_description or '' }}" placeholder="توضیحات">
+        <div class="field">
+          <label for="f_desc">توضیحات</label>
+          <input type="text" name="description" id="f_desc">
         </div>
 
-        <div class="file-row">
-          <span style="font-size:0.9rem; font-weight:700; color:#374151;">فایل</span>
-          <div class="file-picker">
-            <span id="fileNameLabel" class="muted">{{ exam.question_file or 'No file chosen' }}</span>
-            <label for="questionFileInput" class="btn-choose">Choose File</label>
-            <input id="questionFileInput" class="hidden-file" type="file" name="question_file" accept=".pdf,.zip" onchange="updateFileLabel(this)">
+        <div class="grid">
+          <div class="field">
+            <label for="f_duration">زمان نمایش (دقیقه)</label>
+            <input type="number" name="duration_minutes" id="f_duration" min="0" value="0">
+          </div>
+          <div class="field">
+            <label for="f_access">تاریخ دسترسی</label>
+            <input type="text" name="access_at" id="f_access" placeholder="مثلاً 1405/10/04 8:00">
+          </div>
+          <div class="field">
+            <label for="f_from">از سوال</label>
+            <input type="number" name="question_from" id="f_from" min="1">
+          </div>
+          <div class="field">
+            <label for="f_to">تا سوال</label>
+            <input type="number" name="question_to" id="f_to" min="1">
           </div>
         </div>
 
-        <div class="grid-2" style="margin-bottom:18px;">
-          <label>هزینه (تومان): <input class="box-input" type="number" name="price" value="{{ exam.price or 0 }}"></label>
-          <label>فایل پاسخنامه (PDF / ZIP): <input class="box-input" type="file" name="answer_key_file" accept=".pdf,.zip"></label>
-          <label>شروع: <input class="box-input" type="text" name="start_at" value="{{ exam.start_at or '' }}" placeholder="1405/10/04 08:00"></label>
-          <label>پایان: <input class="box-input" type="text" name="end_at" value="{{ exam.end_at or '' }}" placeholder="1405/10/04 12:00"></label>
-          <label>زمان انتشار پاسخنامه: <input class="box-input" type="text" name="answer_release_at" value="{{ exam.answer_release_at or '' }}" placeholder="1405/10/04 13:00"></label>
-          <label>ضریب نمره منفی: <input class="box-input" type="number" name="neg_ratio" value="{{ exam.neg_ratio or 3 }}"></label>
-          <label>ضریب تراز: <input class="box-input" type="number" name="taraaz_coef" value="{{ exam.taraaz_coef or 1000 }}"></label>
-          <label>پایه تراز: <input class="box-input" type="number" name="taraaz_base" value="{{ exam.taraaz_base or 5000 }}"></label>
+        <div class="field">
+          <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+            <input type="checkbox" name="is_active" id="f_active" value="1" checked>
+            فعال
+          </label>
         </div>
 
-        <div style="display:flex; gap:18px; flex-wrap:wrap; margin-bottom:14px; font-size:0.9rem;">
-          <label><input type="checkbox" name="has_negative" {% if exam.has_negative %}checked{% endif %}> نمره منفی</label>
-          <label><input type="checkbox" name="registered_only" {% if exam.registered_only %}checked{% endif %}> فقط ثبت‌نام‌شده‌ها</label>
-          <label><input type="checkbox" name="absent_access" {% if exam.absent_access %}checked{% endif %}> دسترسی غایبین</label>
-          <label><input type="checkbox" name="show_answer_after" {% if exam.show_answer_after %}checked{% endif %}> نمایش پاسخنامه بعد از آزمون</label>
-          <label><input type="checkbox" name="show_participants_count" {% if exam.show_participants_count %}checked{% endif %}> تعداد شرکت‌کنندگان</label>
-          <label><input type="checkbox" name="show_highest_taraaz" {% if exam.show_highest_taraaz %}checked{% endif %}> بالاترین تراز</label>
-          <label><input type="checkbox" name="show_rank" {% if exam.show_rank %}checked{% endif %}> رتبه</label>
-          <label><input type="checkbox" name="remove_question_file"> حذف فایل سوال فعلی</label>
-          <label><input type="checkbox" name="remove_answer_key_file"> حذف فایل پاسخنامه فعلی</label>
+        <div class="field">
+          <label for="f_file">فایل (PDF / ZIP)</label>
+          <input type="file" name="file" id="f_file" accept=".pdf,.zip">
         </div>
 
-        <div class="form-actions">
-          <button type="button" class="btn-cancel" onclick="goStep(1)">انصراف</button>
-          <button class="btn-submit" type="submit">ثبت</button>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-muted" onclick="closeFileModal()">انصراف</button>
+          <button type="submit" class="btn btn-primary">ذخیره فایل</button>
         </div>
       </form>
-    </section>
-
-    <section class="card">
-      <h2 class="card-title" style="margin-bottom:16px;">مدیریت سوالات و پاسخ‌ها</h2>
-
-      <ul class="hints-list">
-        <li><span class="check-badge">✓</span><span>کاربر گرامی، زمان حذف سوال؛ در صورتی که آزمون برگزار نشده باشد، سوال از لیست حذف خواهد شد و در غیر این صورت به حالت غیر فعال (زرد رنگ) نمایش داده می‌شود و در کارنامه بی‌تأثیر خواهد شد.</span></li>
-        <li><span class="check-badge">✓</span><span>پس از حذف سوال در صورتی که مجدداً روی گزینه حذف سوال روی سوال حذف‌شده کلیک کنید به حالت فعال درخواهد آمد.</span></li>
-        <li><span class="check-badge">✓</span><span>پس از تغییر وضعیت سوال، در صورتی که آزمون برگزار شده است، مجدداً کارنامه صادر کنید.</span></li>
-        <li><span class="check-badge">✓</span><span>برای هر سؤال می‌توانید تا پنج گزینه صحیح مشخص کنید.</span></li>
-        <li><span class="check-badge">✓</span><span>پس از ایجاد پاسخنامه و اتمام تغییرات روی دکمه ثبت نهایی کلیک کنید.</span></li>
-      </ul>
-
-      <div class="toolbar-row">
-        <span>تعداد</span>
-        <input id="qCountInput" class="mini-num" type="number" min="1" max="300" value="{{ key_rows|length if key_rows|length > 0 else 45 }}">
-        <span>سوال</span>
-        <input id="optCountInput" class="mini-num" type="number" min="2" max="5" value="4">
-        <span>گزینه‌ای</span>
-        <button type="button" class="btn-green" onclick="rebuildSheet()">+ اضافه کن</button>
-        <span class="muted">|</span>
-        <span>از سوال</span>
-        <input id="rangeFrom" class="mini-num" type="number" min="1" placeholder="">
-        <span>تا سوال</span>
-        <input id="rangeTo" class="mini-num" type="number" min="1" placeholder="">
-        <span>را</span>
-        <button type="button" class="btn-red" onclick="setRangeDisabled(true)">🗑 حذف کن</button>
-        <button type="button" class="btn-purple" onclick="setRangeDisabled(false)">↺ بازگردانی کن</button>
-      </div>
-
-      <div class="toolbar-row">
-        <button type="button" class="btn-green" onclick="applyKeyString()">🔑 اعمال</button>
-        <input id="keyStringInput" class="key-input" type="text" placeholder="کلید پاسخ‌ها — به عنوان مثال ۱۲۴۲۱۳۴۲۱۱۴۳" value="{% for k in key_rows %}{{ k.correct_option }}{% endfor %}">
-      </div>
-
-      <div id="sheetGrid" class="sheet-grid-wrap"></div>
-
-      <form method="post" onsubmit="syncBulkKeys()">
-        <input type="hidden" name="action" value="save_keys">
-        <input type="hidden" name="bulk_keys" id="bulkKeysHidden" value="{{ exam.bulk_keys or '' }}">
-        <div class="form-actions">
-          <button class="btn-submit" type="submit">ثبت نهایی کلید و بازتصحیح</button>
-        </div>
-      </form>
-    </section>
+    </div>
   </div>
 
   <script>
-    const initialKeys = {
-      {% for k in key_rows %}
-        "{{ k.question_no }}": {{ k.correct_option }}{% if not loop.last %},{% endif %}
-      {% endfor %}
-    };
+    const ADD_FILE_URL = "{{ url_for('admin_add_exam_file', exam_id=exam.id) }}";
+    const EDIT_FILE_URL_TMPL = "{{ url_for('admin_edit_exam_file', exam_id=exam.id, file_id=0) }}";
 
-    const rawBulkKeys = {{ (exam.bulk_keys or '') | tojson }};
-
-    let state = {
-      qCount: Math.max(45, Object.keys(initialKeys).length || 0),
-      optCount: 4,
-      answers: {},
-      multi: {},
-      disabled: {}
-    };
-
-    function parseBulkToMap(text) {
-      const map = {};
-      if (!text) return map;
-      const cleaned = String(text).replace(/[۰-۹]/g, d => "0123456789"["۰۱۲۳۴۵۶۷۸۹".indexOf(d)]);
-      for (const part of cleaned.split(/[\n,،]+/)) {
-        const [qRaw, oRaw] = part.split(":");
-        if (!qRaw || !oRaw) continue;
-        const q = parseInt(qRaw.trim(), 10);
-        const o = parseInt(oRaw.trim(), 10);
-        if (q >= 1 && o >= 1 && o <= 5) map[q] = o;
-      }
-      return map;
+    function openAddFileModal() {
+      document.getElementById("fileModalTitle").textContent = "ثبت / ویرایش فایل آزمون";
+      const form = document.getElementById("examFileForm");
+      form.action = ADD_FILE_URL;
+      form.reset();
+      document.getElementById("f_type").value = "question";
+      document.getElementById("f_duration").value = 0;
+      document.getElementById("f_active").checked = true;
+      document.getElementById("f_file").required = true;
+      document.getElementById("examFileModal").style.display = "flex";
     }
 
-    function initState() {
-      const bulkMap = parseBulkToMap(rawBulkKeys);
-      const merged = Object.assign({}, bulkMap, initialKeys);
-      const maxQ = Math.max(45, ...Object.keys(merged).map(Number).filter(Boolean));
-      state.qCount = maxQ;
-      document.getElementById("qCountInput").value = state.qCount;
-      for (let i = 1; i <= state.qCount; i++) {
-        state.answers[i] = merged[i] ? [merged[i]] : [];
-        state.multi[i] = false;
-        state.disabled[i] = false;
-      }
-      renderSheet();
+    function openEditFileModal(id, title, type, desc, duration, qFrom, qTo, accessAt, isActive) {
+      document.getElementById("fileModalTitle").textContent = "ثبت / ویرایش فایل آزمون";
+      const form = document.getElementById("examFileForm");
+      form.action = EDIT_FILE_URL_TMPL.replace("/0/edit", "/" + id + "/edit");
+      document.getElementById("f_title").value = title || "";
+      document.getElementById("f_type").value = type || "question";
+      document.getElementById("f_desc").value = desc || "";
+      document.getElementById("f_duration").value = duration || 0;
+      document.getElementById("f_from").value = (qFrom === null || qFrom === undefined) ? "" : qFrom;
+      document.getElementById("f_to").value = (qTo === null || qTo === undefined) ? "" : qTo;
+      document.getElementById("f_access").value = accessAt || "";
+      document.getElementById("f_active").checked = Boolean(isActive);
+      document.getElementById("f_file").required = false;
+      document.getElementById("examFileModal").style.display = "flex";
     }
 
-    function rebuildSheet() {
-      state.qCount = Math.max(1, Math.min(300, parseInt(document.getElementById("qCountInput").value || "45", 10)));
-      state.optCount = Math.max(2, Math.min(5, parseInt(document.getElementById("optCountInput").value || "4", 10)));
-      for (let i = 1; i <= state.qCount; i++) {
-        if (!Array.isArray(state.answers[i])) state.answers[i] = [];
-        if (state.multi[i] === undefined) state.multi[i] = false;
-        if (state.disabled[i] === undefined) state.disabled[i] = false;
-      }
-      renderSheet();
+    function closeFileModal() {
+      document.getElementById("examFileModal").style.display = "none";
     }
-
-    function renderSheet() {
-      const wrap = document.getElementById("sheetGrid");
-      wrap.innerHTML = "";
-      for (let q = 1; q <= state.qCount; q++) {
-        const row = document.createElement("div");
-        row.className = "q-row" + (state.disabled[q] ? " disabled-q" : "");
-
-        const multiBtn = document.createElement("button");
-        multiBtn.type = "button";
-        multiBtn.className = "q-multi-btn" + (state.multi[q] ? " active" : "");
-        multiBtn.title = "چندگزینه‌ای";
-        multiBtn.textContent = "چ";
-        multiBtn.onclick = () => { state.multi[q] = !state.multi[q]; renderSheet(); };
-
-        const xBtn = document.createElement("button");
-        xBtn.type = "button";
-        xBtn.className = "q-x-btn";
-        xBtn.title = "حذف / غیرفعال‌سازی سوال";
-        xBtn.textContent = "×";
-        xBtn.onclick = () => { state.disabled[q] = !state.disabled[q]; renderSheet(); };
-
-        const numPill = document.createElement("span");
-        numPill.className = "q-num-pill";
-        numPill.textContent = q;
-
-        row.append(multiBtn, xBtn, numPill);
-
-        const selectedOpts = state.answers[q] || [];
-        for (let opt = 1; opt <= state.optCount; opt++) {
-          const b = document.createElement("button");
-          b.type = "button";
-          b.className = "opt-bubble" + (selectedOpts.includes(opt) ? " selected" : "");
-          b.textContent = opt;
-          b.onclick = () => toggleOption(q, opt);
-          row.appendChild(b);
-        }
-        wrap.appendChild(row);
-      }
-    }
-
-    function toggleOption(q, opt) {
-      if (state.disabled[q]) return;
-      const cur = state.answers[q] || [];
-      if (state.multi[q]) {
-        state.answers[q] = cur.includes(opt) ? cur.filter(x => x !== opt) : [...cur, opt].sort();
-      } else {
-        state.answers[q] = (cur.length === 1 && cur[0] === opt) ? [] : [opt];
-      }
-      renderSheet();
-    }
-
-    function setRangeDisabled(val) {
-      const from = parseInt(document.getElementById("rangeFrom").value || "0", 10);
-      const to = parseInt(document.getElementById("rangeTo").value || "0", 10);
-      if (!from || !to || from > to) return;
-      for (let q = from; q <= Math.min(to, state.qCount); q++) {
-        state.disabled[q] = val;
-      }
-      renderSheet();
-    }
-
-    function applyKeyString() {
-      const persianMap = { "۰": "0", "۱": "1", "۲": "2", "۳": "3", "۴": "4", "۵": "5" };
-      const raw = (document.getElementById("keyStringInput").value || "")
-        .replace(/[۰-۵]/g, ch => persianMap[ch]);
-      const digits = raw.match(/[1-5]/g) || [];
-      if (!digits.length) return;
-      state.qCount = Math.max(state.qCount, digits.length);
-      document.getElementById("qCountInput").value = state.qCount;
-      digits.forEach((d, idx) => {
-        state.answers[idx + 1] = [parseInt(d, 10)];
-      });
-      renderSheet();
-    }
-
-    function syncBulkKeys() {
-      const parts = [];
-      for (let q = 1; q <= state.qCount; q++) {
-        if (state.disabled[q]) continue;
-        const opts = state.answers[q] || [];
-        if (opts.length > 0) {
-          parts.push(`${q}:${opts[0]}`);
-        }
-      }
-      document.getElementById("bulkKeysHidden").value = parts.join(",");
-    }
-
-    function goStep(step) {
-      const listCard = document.getElementById("stepFilesList");
-      const formCard = document.getElementById("stepFileForm");
-      if (step === 2) {
-        listCard.classList.add("hidden-step");
-        formCard.classList.remove("hidden-step");
-      } else {
-        formCard.classList.add("hidden-step");
-        listCard.classList.remove("hidden-step");
-      }
-    }
-
-    function updateFileLabel(input) {
-      const lbl = document.getElementById("fileNameLabel");
-      if (input.files && input.files.length > 0) {
-        lbl.textContent = input.files[0].name;
-      }
-    }
-
-    document.addEventListener("DOMContentLoaded", initState);
   </script>
 </body>
 </html>
