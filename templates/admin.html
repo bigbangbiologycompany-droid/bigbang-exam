@@ -277,30 +277,12 @@
     .files-notes li { display: flex; align-items: flex-start; gap: 8px; }
     .files-check { color: #374151; font-weight: 800; flex-shrink: 0; margin-top: 1px; }
     .files-limit-red { color: #dc2626; font-weight: 800; }
-    .files-table-wrap { width: 100%; overflow-x: auto; margin-bottom: 16px; }
-    .files-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; color: #1f2937; min-width: 780px; }
-    .files-table th { background: #ffffff; color: #111827; font-weight: 800; padding: 12px 10px; border-bottom: 1px solid #e5e7eb; text-align: center; white-space: nowrap; }
-    .files-table td { padding: 12px 10px; border-bottom: 1px solid #f1f3f5; text-align: center; vertical-align: middle; color: #1f2937; }
-    .files-active-icon { color: #65a30d; font-weight: 900; font-size: 1.05rem; }
-    .files-view-link { color: #2563eb; text-decoration: none; font-weight: 700; }
-    .files-row-actions { display: inline-flex; align-items: center; gap: 10px; }
-    .files-icon-btn { background: transparent; border: none; cursor: pointer; padding: 4px; color: #1d4ed8; font-size: 0.95rem; }
-    .files-footer-bar { display: flex; justify-content: flex-end; align-items: center; gap: 10px; margin-bottom: 10px; }
-    .files-add-btn { background: #111827; color: #ffffff; border: none; border-radius: 10px; padding: 10px 22px; font-family: inherit; font-size: 0.9rem; font-weight: 700; cursor: pointer; }
     .files-form-panel { border: 1px solid #e5e7eb; background: #fafafa; border-radius: 14px; padding: 16px; margin-top: 10px; }
 
     .invite-card { background: #ffffff; border: 1px solid #e5e7eb; border-radius: 22px; padding: 24px; margin-bottom: 18px; box-shadow: var(--shadow); scroll-margin-top: 20px; }
     .invite-top-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
     .invite-title { margin: 0; font-size: 1.15rem; font-weight: 800; color: #111827; }
     .invite-help-btn { width: 34px; height: 34px; border-radius: 50%; border: none; background: #7e22ce; color: #fff; font-weight: 800; font-size: 1rem; cursor: pointer; flex-shrink: 0; }
-    .invite-notes { list-style: none; margin: 0 0 22px; padding: 0; display: flex; flex-direction: column; gap: 8px; font-size: 0.9rem; color: #374151; }
-    .invite-notes li { display: flex; align-items: center; gap: 8px; }
-    .invite-check { color: #c084fc; font-weight: 900; }
-    .invite-row { display: grid; grid-template-columns: 1fr 165px; align-items: center; gap: 18px; padding: 12px 0; }
-    @media (max-width: 780px) { .invite-row { grid-template-columns: 1fr; } }
-    .invite-radio-label { display: inline-flex; align-items: center; justify-content: flex-end; gap: 10px; font-weight: 700; color: #111827; cursor: pointer; font-size: 0.95rem; }
-    .invite-radio-label input[type="radio"] { accent-color: #dc2626; width: 17px; height: 17px; cursor: pointer; }
-    .invite-upload-btn { display: inline-flex; align-items: center; gap: 8px; background: #0ea5e9; color: #fff; border-radius: 10px; padding: 10px 18px; font-weight: 700; font-size: 0.9rem; cursor: pointer; border: none; }
     .invite-bottom-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
     .invite-delete-btn { background: #ef4444; color: #fff; border: none; border-radius: 10px; padding: 11px 22px; font-family: inherit; font-weight: 700; cursor: pointer; }
     .invite-save-btn { background: #7e22ce; color: #fff; border: none; border-radius: 10px; padding: 11px 26px; font-family: inherit; font-weight: 700; cursor: pointer; }
@@ -322,8 +304,6 @@
     table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
     th, td { padding: 12px 10px; border-bottom: 1px solid var(--border); text-align: right; }
     th { color: var(--muted); font-weight: 700; background: var(--surface-soft); }
-
-    .students-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px; max-height: 260px; overflow: auto; padding: 10px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface-soft); margin-bottom: 12px; }
   </style>
 </head>
 <body>
@@ -559,6 +539,37 @@
           </div>
         </form>
       </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2 class="card-title"><span class="step-num">≡</span>آزمون‌های ثبت‌شده</h2>
+          <span class="card-tag">{{ exams|length }} آزمون</span>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>شناسه</th>
+                <th>عنوان</th>
+                <th>مدعوین</th>
+                <th>عملیات</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for e in exams %}
+                <tr>
+                  <td>#{{ e['id'] }}</td>
+                  <td>{{ e['title'] }}</td>
+                  <td>{{ (enrolled_map.get(e['id']) or [])|length }}</td>
+                  <td>
+                    <a class="btn" href="{{ url_for('edit_exam', exam_id=e['id']) }}">ویرایش و کلید</a>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
       {% endif %}
 
       <section class="card">
@@ -633,7 +644,9 @@
       const count = (ta.value.match(/\d+\s*:\s*[1-5]/g) || []).length;
       badge.textContent = `${count} کلید ثبت‌شده`;
     }
-    buildKeyMatrix();
+    document.addEventListener("DOMContentLoaded", () => {
+      if (document.getElementById("keyMatrix")) buildKeyMatrix();
+    });
   </script>
 </body>
 </html>
