@@ -136,6 +136,14 @@ def add_no_cache_for_admin(response: Response) -> Response:
     return response
 
 
+def _ensure_exam_files_columns(conn: sqlite3.Connection) -> None:
+    cols = {r["name"] for r in conn.execute("PRAGMA table_info(exam_files)").fetchall()}
+    if "file_blob" not in cols:
+        conn.execute("ALTER TABLE exam_files ADD COLUMN file_blob BLOB")
+    if "file_mime" not in cols:
+        conn.execute("ALTER TABLE exam_files ADD COLUMN file_mime TEXT DEFAULT ''")
+
+
 def init_db() -> None:
     try:
         conn = _connect_sqlite()
@@ -193,6 +201,8 @@ def init_db() -> None:
                 file_type TEXT DEFAULT 'question',
                 description TEXT DEFAULT '',
                 file_path TEXT NOT NULL,
+                file_blob BLOB,
+                file_mime TEXT DEFAULT '',
                 duration_minutes INTEGER DEFAULT 0,
                 question_from INTEGER,
                 question_to INTEGER,
@@ -203,6 +213,7 @@ def init_db() -> None:
             )
             """
         )
+        _ensure_exam_files_columns(conn)
         conn.execute(
             """
             CREATE TABLE IF NOT EXISTS enrollments (
@@ -267,38 +278,60 @@ def compute_score(exam: sqlite3.Row, answers_text: str) -> tuple[float, dict[str
     return float(score), {"correct": correct, "wrong": wrong, "blank": blank}
 
 
-def save_exam_upload(file_storage, exam_id: int, prefix: str) -> str:
+def _guess_mime_from_ext(ext: str) -> str:
+    if ext == ".pdf":
+        return "application/pdf"
+    if ext == ".zip":
+        return "application/zip"
+    return "application/octet-stream"
+
+
+def _read_upload_bytes(file_storage) -> tuple[bytes, str, str]:
     if not file_storage or not file_storage.filename:
-        return ""
+        return b"", "", ""
     ext = Path(file_storage.filename).suffix.lower()
     if ext not in ALLOWED_EXAM_EXTS:
+        return b"", "", ""
+    try:
+        file_storage.stream.seek(0)
+        data = file_storage.stream.read()
+        file_storage.stream.seek(0)
+        mime = (file_storage.mimetype or "").strip() or _guess_mime_from_ext(ext)
+        return data, ext, mime
+    except Exception:
+        return b"", "", ""
+
+
+def save_exam_upload(file_storage, exam_id: int, prefix: str) -> str:
+    data, ext, _ = _read_upload_bytes(file_storage)
+    if not data or not ext:
         return ""
     try:
         safe_name = secure_filename(f"exam_{exam_id}_{prefix}{ext}")
         exam_dir = UPLOAD_ROOT / f"exam_{exam_id}"
         exam_dir.mkdir(parents=True, exist_ok=True)
         target = exam_dir / safe_name
-        file_storage.save(str(target))
+        target.write_bytes(data)
         return f"exam_{exam_id}/{safe_name}"
     except Exception:
         return ""
 
 
-def save_exam_list_file(file_storage, exam_id: int, file_id: int, file_type: str) -> str:
-    if not file_storage or not file_storage.filename:
-        return ""
-    ext = Path(file_storage.filename).suffix.lower()
-    if ext not in ALLOWED_EXAM_EXTS:
-        return ""
+def save_exam_list_file(file_storage, exam_id: int, file_id: int, file_type: str) -> tuple[str, bytes, str]:
+    data, ext, mime = _read_upload_bytes(file_storage)
+    if not data or not ext:
+        return "", b"", ""
+    rel_path = ""
     try:
         safe_name = secure_filename(f"exam_{exam_id}_{file_type}_{file_id}{ext}")
         exam_dir = UPLOAD_ROOT / f"exam_{exam_id}"
         exam_dir.mkdir(parents=True, exist_ok=True)
         target = exam_dir / safe_name
-        file_storage.save(str(target))
-        return f"exam_{exam_id}/{safe_name}"
+        target.write_bytes(data)
+        rel_path = f"exam_{exam_id}/{safe_name}"
     except Exception:
-        return ""
+        rel_path = f"exam_{exam_id}/{file_type}_{file_id}{ext}"
+    return rel_path, data, mime
 
 
 def is_admin_logged_in() -> bool:
@@ -332,7 +365,22 @@ def favicon():
 def uploaded_file(filename: str):
     if not is_admin_logged_in() and not session.get("student_phone"):
         abort(403)
-    return send_from_directory(str(UPLOAD_ROOT), filename, as_attachment=False)
+    clean_name = filename.lstrip("/")
+    if not clean_name or ".." in Path(clean_name).parts:
+        abort(404)
+    target = UPLOAD_ROOT / clean_name
+    if target.is_file():
+        return send_from_directory(str(UPLOAD_ROOT), clean_name, as_attachment=False)
+
+    db = get_db()
+    row = db.execute(
+        "SELECT file_blob, file_mime FROM exam_files WHERE file_path = ? AND file_blob IS NOT NULL ORDER BY id DESC LIMIT 1",
+        (clean_name,),
+    ).fetchone()
+    if row and row["file_blob"]:
+        mime = (row["file_mime"] or "").strip() or _guess_mime_from_ext(Path(clean_name).suffix.lower())
+        return Response(bytes(row["file_blob"]), mimetype=mime)
+    abort(404)
 
 
 @app.route("/")
@@ -588,8 +636,10 @@ def admin():
             )
             exam_id = cur.lastrowid
 
-            q_path = save_exam_upload(request.files.get("question_file"), exam_id, "questions")
-            a_path = save_exam_upload(request.files.get("answer_key_file"), exam_id, "answers")
+            q_upload = request.files.get("question_file")
+            a_upload = request.files.get("answer_key_file")
+            q_path = save_exam_upload(q_upload, exam_id, "questions")
+            a_path = save_exam_upload(a_upload, exam_id, "answers")
             if q_path or a_path:
                 db.execute(
                     "UPDATE exams SET question_file = COALESCE(NULLIF(?, ''), question_file), "
@@ -597,16 +647,18 @@ def admin():
                     (q_path, a_path, exam_id),
                 )
                 if q_path:
+                    q_blob, _, q_mime = _read_upload_bytes(q_upload)
                     db.execute(
-                        "INSERT INTO exam_files (exam_id, title, file_type, description, file_path, is_active, sort_order) "
-                        "VALUES (?, ?, 'question', ?, ?, 1, 1)",
-                        (exam_id, "دفترچه سوالات", file_description, q_path),
+                        "INSERT INTO exam_files (exam_id, title, file_type, description, file_path, file_blob, file_mime, is_active, sort_order) "
+                        "VALUES (?, ?, 'question', ?, ?, ?, ?, 1, 1)",
+                        (exam_id, "دفترچه سوالات", file_description, q_path, q_blob or None, q_mime),
                     )
                 if a_path:
+                    a_blob, _, a_mime = _read_upload_bytes(a_upload)
                     db.execute(
-                        "INSERT INTO exam_files (exam_id, title, file_type, description, file_path, is_active, sort_order) "
-                        "VALUES (?, ?, 'answer', ?, ?, 1, 2)",
-                        (exam_id, "پاسخنامه تشریحی", file_description, a_path),
+                        "INSERT INTO exam_files (exam_id, title, file_type, description, file_path, file_blob, file_mime, is_active, sort_order) "
+                        "VALUES (?, ?, 'answer', ?, ?, ?, ?, 1, 2)",
+                        (exam_id, "پاسخنامه تشریحی", file_description, a_path, a_blob or None, a_mime),
                     )
 
             staged_files = request.files.getlist("staged_files[]")
@@ -637,22 +689,26 @@ def admin():
                 cur_f = db.execute(
                     """
                     INSERT INTO exam_files (
-                        exam_id, title, file_type, description, file_path,
+                        exam_id, title, file_type, description, file_path, file_blob, file_mime,
                         duration_minutes, question_from, question_to, access_at, is_active, sort_order
-                    ) VALUES (?, ?, ?, ?, '', ?, ?, ?, ?, ?, ?)
+                    ) VALUES (?, ?, ?, ?, '', NULL, '', ?, ?, ?, ?, ?, ?)
                     """,
                     (
                         exam_id, f_title, f_type, f_desc,
                         f_duration, f_from, f_to, f_access, f_active, base_order + idx + 1,
                     ),
                 )
-                rel_path = save_exam_list_file(up, exam_id, cur_f.lastrowid, f_type)
-                if rel_path:
-                    db.execute("UPDATE exam_files SET file_path = ? WHERE id = ?", (rel_path, cur_f.lastrowid))
+                rel_path, blob_data, mime = save_exam_list_file(up, exam_id, cur_f.lastrowid, f_type)
+                if rel_path and blob_data:
+                    db.execute(
+                        "UPDATE exam_files SET file_path = ?, file_blob = ?, file_mime = ? WHERE id = ?",
+                        (rel_path, blob_data, mime, cur_f.lastrowid),
+                    )
                 else:
                     db.execute("DELETE FROM exam_files WHERE id = ?", (cur_f.lastrowid,))
 
             db.commit()
+            session["invite_flash"] = f"آزمون «{title}» با موفقیت ثبت شد."
             return redirect(url_for("admin", invite_exam_id=exam_id))
 
         if action == "invite_students":
@@ -933,9 +989,9 @@ def admin_add_exam_file(exam_id: int):
     cur = db.execute(
         """
         INSERT INTO exam_files (
-            exam_id, title, file_type, description, file_path,
+            exam_id, title, file_type, description, file_path, file_blob, file_mime,
             duration_minutes, question_from, question_to, access_at, is_active, sort_order
-        ) VALUES (?, ?, ?, ?, '', ?, ?, ?, ?, ?, ?)
+        ) VALUES (?, ?, ?, ?, '', NULL, '', ?, ?, ?, ?, ?, ?)
         """,
         (
             exam_id, title, file_type, description,
@@ -943,13 +999,16 @@ def admin_add_exam_file(exam_id: int):
         ),
     )
     file_id = cur.lastrowid
-    rel_path = save_exam_list_file(upload, exam_id, file_id, file_type)
-    if not rel_path:
+    rel_path, blob_data, mime = save_exam_list_file(upload, exam_id, file_id, file_type)
+    if not rel_path or not blob_data:
         db.execute("DELETE FROM exam_files WHERE id = ?", (file_id,))
         db.commit()
         return redirect(url_for("edit_exam", exam_id=exam_id, tab="files", err="ext"))
 
-    db.execute("UPDATE exam_files SET file_path = ? WHERE id = ?", (rel_path, file_id))
+    db.execute(
+        "UPDATE exam_files SET file_path = ?, file_blob = ?, file_mime = ? WHERE id = ?",
+        (rel_path, blob_data, mime, file_id),
+    )
     db.commit()
     return redirect(url_for("edit_exam", exam_id=exam_id, tab="files", saved=1))
 
@@ -975,19 +1034,21 @@ def admin_edit_exam_file(exam_id: int, file_id: int):
     access_at = (request.form.get("access_at") or "").strip()
     is_active = 1 if request.form.get("is_active") else 0
 
-    new_rel = save_exam_list_file(request.files.get("file"), exam_id, file_id, file_type)
+    new_rel, new_blob, new_mime = save_exam_list_file(request.files.get("file"), exam_id, file_id, file_type)
     file_path = new_rel or row["file_path"]
+    file_blob = new_blob if new_blob else row["file_blob"]
+    file_mime = new_mime or row["file_mime"]
 
     db.execute(
         """
         UPDATE exam_files
-        SET title = ?, file_type = ?, description = ?, file_path = ?,
+        SET title = ?, file_type = ?, description = ?, file_path = ?, file_blob = ?, file_mime = ?,
             duration_minutes = ?, question_from = ?, question_to = ?,
             access_at = ?, is_active = ?
         WHERE id = ? AND exam_id = ?
         """,
         (
-            title, file_type, description, file_path,
+            title, file_type, description, file_path, file_blob, file_mime,
             duration_minutes, question_from, question_to,
             access_at, is_active, file_id, exam_id,
         ),
