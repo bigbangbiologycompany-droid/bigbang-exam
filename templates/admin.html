@@ -727,6 +727,7 @@
   </div>
 
   <script>
+    const ADMIN_REDIRECT_URL = "{{ url_for('admin') }}";
     const stagedFiles = [];
     let editingFileIndex = null;
 
@@ -959,10 +960,16 @@
               body: fd,
               redirect: "follow"
             });
-            window.location.href = res.url || createForm.action;
+            if (res.ok) {
+              const targetUrl = res.url && res.url.includes("/admin") ? res.url : ADMIN_REDIRECT_URL;
+              window.location.href = targetUrl;
+            } else {
+              if (submitBtn) submitBtn.disabled = false;
+              alert(`خطا در ثبت آزمون (کد ${res.status}).`);
+            }
           } catch (_) {
             if (submitBtn) submitBtn.disabled = false;
-            createForm.submit();
+            alert("ارتباط با سرور قطع شد؛ لطفاً دوباره تلاش کنید.");
           }
         });
       }
