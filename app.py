@@ -321,7 +321,6 @@ def save_exam_list_file(file_storage, exam_id: int, file_id: int, file_type: str
     data, ext, mime = _read_upload_bytes(file_storage)
     if not data or not ext:
         return "", b"", ""
-    rel_path = ""
     try:
         safe_name = secure_filename(f"exam_{exam_id}_{file_type}_{file_id}{ext}")
         exam_dir = UPLOAD_ROOT / f"exam_{exam_id}"
@@ -636,30 +635,46 @@ def admin():
             )
             exam_id = cur.lastrowid
 
-            q_upload = request.files.get("question_file")
-            a_upload = request.files.get("answer_key_file")
-            q_path = save_exam_upload(q_upload, exam_id, "questions")
-            a_path = save_exam_upload(a_upload, exam_id, "answers")
-            if q_path or a_path:
-                db.execute(
-                    "UPDATE exams SET question_file = COALESCE(NULLIF(?, ''), question_file), "
-                    "answer_key_file = COALESCE(NULLIF(?, ''), answer_key_file) WHERE id = ?",
-                    (q_path, a_path, exam_id),
-                )
-                if q_path:
-                    q_blob, _, q_mime = _read_upload_bytes(q_upload)
+            max_blob_bytes = 8 * 1024 * 1024
+            saved_notices: list[str] = []
+
+            for upload_key, prefix, f_type, default_title, sort_idx in (
+                ("question_file", "questions", "question", "دفترچه سوالات", 1),
+                ("answer_key_file", "answers", "answer", "پاسخنامه تشریحی", 2),
+            ):
+                up = request.files.get(upload_key)
+                data, ext, mime = _read_upload_bytes(up)
+                if not data or not ext:
+                    continue
+                rel_path = ""
+                try:
+                    safe_name = secure_filename(f"exam_{exam_id}_{prefix}{ext}")
+                    exam_dir = UPLOAD_ROOT / f"exam_{exam_id}"
+                    exam_dir.mkdir(parents=True, exist_ok=True)
+                    (exam_dir / safe_name).write_bytes(data)
+                    rel_path = f"exam_{exam_id}/{safe_name}"
+                except Exception:
+                    rel_path = f"exam_{exam_id}/{prefix}{ext}"
+
+                col_name = "question_file" if prefix == "questions" else "answer_key_file"
+                db.execute(f"UPDATE exams SET {col_name} = ? WHERE id = ?", (rel_path, exam_id))
+
+                blob_to_store = data if len(data) <= max_blob_bytes else None
+                if blob_to_store is None:
+                    saved_notices.append(f"{default_title} بزرگ‌تر از ۸MB بود و فقط روی دیسک ذخیره شد.")
+                try:
                     db.execute(
                         "INSERT INTO exam_files (exam_id, title, file_type, description, file_path, file_blob, file_mime, is_active, sort_order) "
-                        "VALUES (?, ?, 'question', ?, ?, ?, ?, 1, 1)",
-                        (exam_id, "دفترچه سوالات", file_description, q_path, q_blob or None, q_mime),
+                        "VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?)",
+                        (exam_id, default_title, f_type, file_description, rel_path, blob_to_store, mime, sort_idx),
                     )
-                if a_path:
-                    a_blob, _, a_mime = _read_upload_bytes(a_upload)
+                except sqlite3.Error:
                     db.execute(
                         "INSERT INTO exam_files (exam_id, title, file_type, description, file_path, file_blob, file_mime, is_active, sort_order) "
-                        "VALUES (?, ?, 'answer', ?, ?, ?, ?, 1, 2)",
-                        (exam_id, "پاسخنامه تشریحی", file_description, a_path, a_blob or None, a_mime),
+                        "VALUES (?, ?, ?, ?, ?, NULL, ?, 1, ?)",
+                        (exam_id, default_title, f_type, file_description, rel_path, mime, sort_idx),
                     )
+                    saved_notices.append(f"ذخیره دیتابیس برای {default_title} انجام نشد؛ مسیر فایل نگه داشته شد.")
 
             staged_files = request.files.getlist("staged_files[]")
             staged_meta_raw = request.form.get("staged_files_meta") or "[]"
@@ -686,6 +701,10 @@ def admin():
                 f_access = (meta.get("access_at") or "").strip()
                 f_active = 1 if meta.get("is_active", 1) else 0
 
+                data, ext, mime = _read_upload_bytes(up)
+                if not data or not ext:
+                    continue
+
                 cur_f = db.execute(
                     """
                     INSERT INTO exam_files (
@@ -698,17 +717,35 @@ def admin():
                         f_duration, f_from, f_to, f_access, f_active, base_order + idx + 1,
                     ),
                 )
-                rel_path, blob_data, mime = save_exam_list_file(up, exam_id, cur_f.lastrowid, f_type)
-                if rel_path and blob_data:
+                file_id = cur_f.lastrowid
+                rel_path = ""
+                try:
+                    safe_name = secure_filename(f"exam_{exam_id}_{f_type}_{file_id}{ext}")
+                    exam_dir = UPLOAD_ROOT / f"exam_{exam_id}"
+                    exam_dir.mkdir(parents=True, exist_ok=True)
+                    (exam_dir / safe_name).write_bytes(data)
+                    rel_path = f"exam_{exam_id}/{safe_name}"
+                except Exception:
+                    rel_path = f"exam_{exam_id}/{f_type}_{file_id}{ext}"
+
+                blob_to_store = data if len(data) <= max_blob_bytes else None
+                try:
                     db.execute(
                         "UPDATE exam_files SET file_path = ?, file_blob = ?, file_mime = ? WHERE id = ?",
-                        (rel_path, blob_data, mime, cur_f.lastrowid),
+                        (rel_path, blob_to_store, mime, file_id),
                     )
-                else:
-                    db.execute("DELETE FROM exam_files WHERE id = ?", (cur_f.lastrowid,))
+                except sqlite3.Error:
+                    db.execute(
+                        "UPDATE exam_files SET file_path = ?, file_mime = ? WHERE id = ?",
+                        (rel_path, mime, file_id),
+                    )
+                    saved_notices.append(f"ذخیره دیتابیس برای «{f_title}» انجام نشد.")
 
             db.commit()
-            session["invite_flash"] = f"آزمون «{title}» با موفقیت ثبت شد."
+            flash_msg = f"آزمون «{title}» با موفقیت ثبت شد."
+            if saved_notices:
+                flash_msg += " (" + " | ".join(saved_notices) + ")"
+            session["invite_flash"] = flash_msg
             return redirect(url_for("admin", invite_exam_id=exam_id))
 
         if action == "invite_students":
@@ -1005,9 +1042,10 @@ def admin_add_exam_file(exam_id: int):
         db.commit()
         return redirect(url_for("edit_exam", exam_id=exam_id, tab="files", err="ext"))
 
+    blob_to_store = blob_data if len(blob_data) <= 8 * 1024 * 1024 else None
     db.execute(
         "UPDATE exam_files SET file_path = ?, file_blob = ?, file_mime = ? WHERE id = ?",
-        (rel_path, blob_data, mime, file_id),
+        (rel_path, blob_to_store, mime, file_id),
     )
     db.commit()
     return redirect(url_for("edit_exam", exam_id=exam_id, tab="files", saved=1))
@@ -1036,7 +1074,10 @@ def admin_edit_exam_file(exam_id: int, file_id: int):
 
     new_rel, new_blob, new_mime = save_exam_list_file(request.files.get("file"), exam_id, file_id, file_type)
     file_path = new_rel or row["file_path"]
-    file_blob = new_blob if new_blob else row["file_blob"]
+    if new_blob:
+        file_blob = new_blob if len(new_blob) <= 8 * 1024 * 1024 else None
+    else:
+        file_blob = row["file_blob"]
     file_mime = new_mime or row["file_mime"]
 
     db.execute(
