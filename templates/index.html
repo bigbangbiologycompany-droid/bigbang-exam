@@ -23,7 +23,7 @@
       --shadow: 0 14px 34px rgba(49, 27, 146, 0.09);
     }
 
-    * { box-sizing: border-box; }
+    *, *::before, *::after { box-sizing: border-box; }
 
     body {
       margin: 0;
@@ -76,24 +76,9 @@
       justify-content: center;
     }
 
-    .bb-logo-svg {
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
-
-    .bb-brand-text {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .bb-title {
-      margin: 0;
-      font-size: 1.25rem;
-      font-weight: 800;
-      color: #2e1065;
-    }
+    .bb-logo-svg { width: 100%; height: 100%; display: block; }
+    .bb-brand-text { display: flex; flex-direction: column; gap: 6px; }
+    .bb-title { margin: 0; font-size: 1.25rem; font-weight: 800; color: #2e1065; }
 
     .bb-tg-link {
       display: inline-flex;
@@ -108,18 +93,9 @@
       color: #4c1d95;
       background: #f3e8ff;
       border: 1px solid #d8b4fe;
-      transition: transform 0.15s ease;
     }
 
-    .bb-tg-link:hover { transform: translateY(-1px); }
-
-    .bb-tg-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #10b981;
-      box-shadow: 0 0 8px rgba(16, 185, 129, 0.8);
-    }
+    .bb-tg-dot { width: 8px; height: 8px; border-radius: 50%; background: #10b981; }
 
     .bb-auth-tabs {
       display: grid;
@@ -160,12 +136,7 @@
       border: 1px solid #fecaca;
     }
 
-    .bb-auth-form {
-      display: none;
-      flex-direction: column;
-      gap: 12px;
-    }
-
+    .bb-auth-form { display: none; flex-direction: column; gap: 12px; }
     .bb-auth-form.active { display: flex; }
 
     .bb-auth-form input {
@@ -180,10 +151,7 @@
       outline: none;
     }
 
-    .bb-auth-form input:focus {
-      border-color: var(--primary);
-      background: #fff;
-    }
+    .bb-auth-form input:focus { border-color: var(--primary); background: #fff; }
 
     .bb-submit-btn {
       margin-top: 4px;
@@ -201,6 +169,7 @@
   </style>
 </head>
 <body>
+  {% set active_tab = auth_tab | default('login') %}
   <div class="bb-auth-card">
     <div class="bb-login-brand">
       <div class="bb-logo-wrap" aria-label="لوگوی بیگ بنگ زیست">
@@ -217,57 +186,36 @@
               <stop offset="100%" stop-color="#34d399" />
             </linearGradient>
           </defs>
-
           <circle cx="60" cy="60" r="58" fill="url(#bbSpace)" stroke="url(#bbRing)" stroke-width="4" />
-          <ellipse cx="60" cy="60" rx="42" ry="16" transform="rotate(-24 60 60)" fill="none" stroke="#c084fc" stroke-width="1.6" stroke-dasharray="4 3" opacity="0.85" />
-          <ellipse cx="60" cy="60" rx="42" ry="16" transform="rotate(24 60 60)" fill="none" stroke="#34d399" stroke-width="1.6" opacity="0.7" />
-
-          <circle cx="23" cy="43" r="3.2" fill="#34d399" />
-          <circle cx="96" cy="76" r="3.2" fill="#38bdf8" />
-          <circle cx="60" cy="18" r="2.5" fill="#f472b6" />
-
           <text x="60" y="54" text-anchor="middle" fill="#ffffff" font-size="20" font-weight="900" font-family="Vazirmatn, sans-serif">BIG</text>
           <text x="60" y="75" text-anchor="middle" fill="#e9d5ff" font-size="18" font-weight="900" font-family="Vazirmatn, sans-serif">BANG</text>
           <text x="60" y="92" text-anchor="middle" fill="#34d399" font-size="9.5" font-weight="800" letter-spacing="1.6" font-family="Vazirmatn, sans-serif">BIOLOGY</text>
         </svg>
       </div>
-
       <div class="bb-brand-text">
         <h1 class="bb-title">بیگ بنگ زیست</h1>
-        <a
-          href="https://t.me/BigbangBiology"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="bb-tg-link"
-          dir="ltr"
-        >
+        <a href="https://t.me/BigbangBiology" target="_blank" rel="noopener noreferrer" class="bb-tg-link" dir="ltr">
           <span class="bb-tg-dot"></span>
           <span>@BigbangBiology</span>
         </a>
       </div>
     </div>
 
-    {% if error %}
-      <div class="bb-alert">{{ error }}</div>
-    {% endif %}
+    {% if error %}<div class="bb-alert">{{ error }}</div>{% endif %}
 
     <div class="bb-auth-tabs" role="tablist">
-      <button type="button" class="bb-tab {% if auth_tab != 'register' %}active{% endif %}" data-tab="login" onclick="switchAuthTab('login')">
-        ورود به حساب کاربری
-      </button>
-      <button type="button" class="bb-tab {% if auth_tab == 'register' %}active{% endif %}" data-tab="register" onclick="switchAuthTab('register')">
-        ثبت‌نام
-      </button>
+      <button type="button" class="bb-tab {% if active_tab != 'register' %}active{% endif %}" data-tab="login" onclick="switchAuthTab('login')">ورود به حساب کاربری</button>
+      <button type="button" class="bb-tab {% if active_tab == 'register' %}active{% endif %}" data-tab="register" onclick="switchAuthTab('register')">ثبت‌نام</button>
     </div>
 
-    <form method="post" id="authLoginForm" class="bb-auth-form {% if auth_tab != 'register' %}active{% endif %}">
+    <form method="post" action="{{ url_for('student_panel') }}" id="authLoginForm" class="bb-auth-form {% if active_tab != 'register' %}active{% endif %}">
       <input type="hidden" name="action" value="login">
       <input type="text" name="phone" placeholder="شماره موبایل" required>
       <input type="password" name="password" placeholder="رمز عبور" required>
       <button type="submit" class="bb-submit-btn">ورود به حساب کاربری</button>
     </form>
 
-    <form method="post" id="authRegisterForm" class="bb-auth-form {% if auth_tab == 'register' %}active{% endif %}">
+    <form method="post" action="{{ url_for('student_panel') }}" id="authRegisterForm" class="bb-auth-form {% if active_tab == 'register' %}active{% endif %}">
       <input type="hidden" name="action" value="register">
       <input type="text" name="full_name" placeholder="نام و نام خانوادگی" required>
       <input type="text" name="phone" placeholder="شماره موبایل" required>
@@ -279,9 +227,7 @@
 
   <script>
     function switchAuthTab(tab) {
-      document.querySelectorAll(".bb-tab").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.tab === tab);
-      });
+      document.querySelectorAll(".bb-tab").forEach(btn => btn.classList.toggle("active", btn.dataset.tab === tab));
       document.getElementById("authLoginForm").classList.toggle("active", tab === "login");
       document.getElementById("authRegisterForm").classList.toggle("active", tab === "register");
     }
