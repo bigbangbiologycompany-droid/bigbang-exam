@@ -35,7 +35,6 @@ def resolve_db_path() -> Path:
     raw_data_dir = (os.environ.get("DATA_DIR") or "").strip()
     if raw_data_dir:
         return Path(raw_data_dir) / "exam.db"
-    # بدون Volume: /tmp پایدارتر از پوشه کد در کانتینرهای موقت است
     tmp_dir = Path("/tmp/bigbang_data")
     if tmp_dir.parent.exists():
         return tmp_dir / "exam.db"
@@ -52,7 +51,7 @@ app.config["SESSION_COOKIE_HTTPONLY"] = True
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 app.config["SESSION_COOKIE_SECURE"] = False
 app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(days=7)
-app.config["MAX_CONTENT_LENGTH"] = 25 * 1024 * 1024  # 25 MB برای جلوگیری از پریدن رم در آپلود
+app.config["MAX_CONTENT_LENGTH"] = 25 * 1024 * 1024  # 25 MB
 
 ADMIN_PHONE = os.environ.get("ADMIN_PHONE", "09000000000")
 ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "admin123")
@@ -89,13 +88,19 @@ def extract_phones_from_text(text: str) -> set[str]:
     return phones
 
 
+def _connect_sqlite() -> sqlite3.Connection:
+    DB_PATH.parent.mkdir(parents=True, exist_ok=True)
+    UPLOAD_ROOT.mkdir(parents=True, exist_ok=True)
+    conn = sqlite3.connect(str(DB_PATH), timeout=30)
+    conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA journal_mode=WAL")
+    conn.execute("PRAGMA synchronous=NORMAL")
+    return conn
+
+
 def get_db() -> sqlite3.Connection:
     if "db" not in g:
-        DB_PATH.parent.mkdir(parents=True, exist_ok=True)
-        UPLOAD_ROOT.mkdir(parents=True, exist_ok=True)
-        conn = sqlite3.connect(str(DB_PATH), timeout=30)
-        conn.row_factory = sqlite3.Row
-        g.db = conn
+        g.db = _connect_sqlite()
     return g.db
 
 
@@ -106,79 +111,88 @@ def close_db(exception=None):
         db.close()
 
 
+@app.after_request
+def add_no_cache_for_admin(response: Response) -> Response:
+    if request.path.startswith("/admin"):
+        response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
+        response.headers["Pragma"] = "no-cache"
+    return response
+
+
 def init_db() -> None:
-    DB_PATH.parent.mkdir(parents=True, exist_ok=True)
-    UPLOAD_ROOT.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(str(DB_PATH), timeout=30)
-    conn.execute(
-        """
-        CREATE TABLE IF NOT EXISTS students (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            full_name TEXT DEFAULT '',
-            phone TEXT UNIQUE NOT NULL,
-            grade_track TEXT DEFAULT '',
-            password_hash TEXT DEFAULT ''
+    try:
+        conn = _connect_sqlite()
+        conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS students (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                full_name TEXT DEFAULT '',
+                phone TEXT UNIQUE NOT NULL,
+                grade_track TEXT DEFAULT '',
+                password_hash TEXT DEFAULT ''
+            )
+            """
         )
-        """
-    )
-    conn.execute(
-        """
-        CREATE TABLE IF NOT EXISTS exams (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            title TEXT NOT NULL,
-            price INTEGER DEFAULT 0,
-            has_negative INTEGER DEFAULT 1,
-            neg_ratio INTEGER DEFAULT 3,
-            registered_only INTEGER DEFAULT 1,
-            same_grade_only INTEGER DEFAULT 0,
-            absent_access INTEGER DEFAULT 1,
-            allow_edit_before_report INTEGER DEFAULT 0,
-            show_answer_after INTEGER DEFAULT 1,
-            in_person_exam INTEGER DEFAULT 0,
-            question_mode TEXT DEFAULT 'pdf',
-            start_at TEXT DEFAULT '',
-            end_at TEXT DEFAULT '',
-            report_access_mode TEXT DEFAULT 'scheduled',
-            answer_release_at TEXT DEFAULT '',
-            show_participants_count INTEGER DEFAULT 1,
-            show_total_score INTEGER DEFAULT 1,
-            show_rank INTEGER DEFAULT 1,
-            show_highest_taraaz INTEGER DEFAULT 1,
-            show_top_ranks INTEGER DEFAULT 1,
-            top_ranks_count INTEGER DEFAULT 100,
-            taraaz_coef INTEGER DEFAULT 1000,
-            taraaz_base INTEGER DEFAULT 5000,
-            question_file TEXT DEFAULT '',
-            answer_key_file TEXT DEFAULT '',
-            file_description TEXT DEFAULT '',
-            bulk_keys TEXT DEFAULT ''
+        conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS exams (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                title TEXT NOT NULL,
+                price INTEGER DEFAULT 0,
+                has_negative INTEGER DEFAULT 1,
+                neg_ratio INTEGER DEFAULT 3,
+                registered_only INTEGER DEFAULT 1,
+                same_grade_only INTEGER DEFAULT 0,
+                absent_access INTEGER DEFAULT 1,
+                allow_edit_before_report INTEGER DEFAULT 0,
+                show_answer_after INTEGER DEFAULT 1,
+                in_person_exam INTEGER DEFAULT 0,
+                question_mode TEXT DEFAULT 'pdf',
+                start_at TEXT DEFAULT '',
+                end_at TEXT DEFAULT '',
+                report_access_mode TEXT DEFAULT 'scheduled',
+                answer_release_at TEXT DEFAULT '',
+                show_participants_count INTEGER DEFAULT 1,
+                show_total_score INTEGER DEFAULT 1,
+                show_rank INTEGER DEFAULT 1,
+                show_highest_taraaz INTEGER DEFAULT 1,
+                show_top_ranks INTEGER DEFAULT 1,
+                top_ranks_count INTEGER DEFAULT 100,
+                taraaz_coef INTEGER DEFAULT 1000,
+                taraaz_base INTEGER DEFAULT 5000,
+                question_file TEXT DEFAULT '',
+                answer_key_file TEXT DEFAULT '',
+                file_description TEXT DEFAULT '',
+                bulk_keys TEXT DEFAULT ''
+            )
+            """
         )
-        """
-    )
-    conn.execute(
-        """
-        CREATE TABLE IF NOT EXISTS enrollments (
-            exam_id INTEGER NOT NULL,
-            phone TEXT NOT NULL,
-            PRIMARY KEY (exam_id, phone)
+        conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS enrollments (
+                exam_id INTEGER NOT NULL,
+                phone TEXT NOT NULL,
+                PRIMARY KEY (exam_id, phone)
+            )
+            """
         )
-        """
-    )
-    conn.execute(
-        """
-        CREATE TABLE IF NOT EXISTS submissions (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            exam_id INTEGER NOT NULL,
-            phone TEXT NOT NULL,
-            answers_text TEXT DEFAULT '',
-            score REAL DEFAULT 0,
-            submitted_at TEXT DEFAULT CURRENT_TIMESTAMP,
-            UNIQUE (exam_id, phone)
+        conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS submissions (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                exam_id INTEGER NOT NULL,
+                phone TEXT NOT NULL,
+                answers_text TEXT DEFAULT '',
+                score REAL DEFAULT 0,
+                submitted_at TEXT DEFAULT CURRENT_TIMESTAMP,
+                UNIQUE (exam_id, phone)
+            )
+            """
         )
-        """
-    )
-    conn.commit()
-    conn.close()
+        conn.commit()
+        conn.close()
+    except Exception:
+        pass
 
 
 def parse_keys_dict(bulk_keys: str) -> dict[int, int]:
@@ -223,6 +237,11 @@ def current_student(db: sqlite3.Connection):
     if not phone:
         return None
     return db.execute("SELECT * FROM students WHERE phone = ?", (phone,)).fetchone()
+
+
+@app.route("/favicon.ico")
+def favicon():
+    return ("", 204)
 
 
 @app.route("/")
