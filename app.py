@@ -173,6 +173,25 @@ def init_db() -> None:
         )
         conn.execute(
             """
+            CREATE TABLE IF NOT EXISTS exam_files (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                exam_id INTEGER NOT NULL,
+                title TEXT NOT NULL,
+                file_type TEXT DEFAULT 'question',
+                description TEXT DEFAULT '',
+                file_path TEXT NOT NULL,
+                duration_minutes INTEGER DEFAULT 0,
+                question_from INTEGER,
+                question_to INTEGER,
+                access_at TEXT DEFAULT '',
+                is_active INTEGER DEFAULT 1,
+                sort_order INTEGER DEFAULT 0,
+                created_at TEXT DEFAULT CURRENT_TIMESTAMP
+            )
+            """
+        )
+        conn.execute(
+            """
             CREATE TABLE IF NOT EXISTS enrollments (
                 exam_id INTEGER NOT NULL,
                 phone TEXT NOT NULL,
@@ -243,6 +262,23 @@ def save_exam_upload(file_storage, exam_id: int, prefix: str) -> str:
         return ""
     try:
         safe_name = secure_filename(f"exam_{exam_id}_{prefix}{ext}")
+        exam_dir = UPLOAD_ROOT / f"exam_{exam_id}"
+        exam_dir.mkdir(parents=True, exist_ok=True)
+        target = exam_dir / safe_name
+        file_storage.save(str(target))
+        return f"exam_{exam_id}/{safe_name}"
+    except Exception:
+        return ""
+
+
+def save_exam_list_file(file_storage, exam_id: int, file_id: int, file_type: str) -> str:
+    if not file_storage or not file_storage.filename:
+        return ""
+    ext = Path(file_storage.filename).suffix.lower()
+    if ext not in ALLOWED_EXAM_EXTS:
+        return ""
+    try:
+        safe_name = secure_filename(f"exam_{exam_id}_{file_type}_{file_id}{ext}")
         exam_dir = UPLOAD_ROOT / f"exam_{exam_id}"
         exam_dir.mkdir(parents=True, exist_ok=True)
         target = exam_dir / safe_name
@@ -547,6 +583,18 @@ def admin():
                     "answer_key_file = COALESCE(NULLIF(?, ''), answer_key_file) WHERE id = ?",
                     (q_path, a_path, exam_id),
                 )
+                if q_path:
+                    db.execute(
+                        "INSERT INTO exam_files (exam_id, title, file_type, description, file_path, is_active, sort_order) "
+                        "VALUES (?, ?, 'question', ?, ?, 1, 1)",
+                        (exam_id, "دفترچه سوالات", file_description, q_path),
+                    )
+                if a_path:
+                    db.execute(
+                        "INSERT INTO exam_files (exam_id, title, file_type, description, file_path, is_active, sort_order) "
+                        "VALUES (?, ?, 'answer', ?, ?, 1, 2)",
+                        (exam_id, "پاسخنامه تشریحی", file_description, a_path),
+                    )
             db.commit()
             return redirect(url_for("admin", invite_exam_id=exam_id))
 
@@ -715,6 +763,7 @@ def edit_exam(exam_id: int):
         abort(404)
 
     saved = request.args.get("saved") == "1"
+    file_error = request.args.get("err")
 
     if request.method == "POST":
         action = (request.form.get("action") or "update_exam").strip()
@@ -783,8 +832,136 @@ def edit_exam(exam_id: int):
 
     key_map = parse_keys_dict(exam["bulk_keys"] or "")
     keys = [{"question_no": q, "correct_option": o} for q, o in sorted(key_map.items())]
+    exam_files = db.execute(
+        "SELECT * FROM exam_files WHERE exam_id = ? ORDER BY sort_order ASC, id ASC",
+        (exam_id,),
+    ).fetchall()
 
-    return render_template("edit_exam.html", exam=exam, keys=keys, saved=saved)
+    return render_template(
+        "edit_exam.html",
+        exam=exam,
+        keys=keys,
+        exam_files=exam_files,
+        saved=saved,
+        file_error=file_error,
+    )
+
+
+@app.route("/admin/exams/<int:exam_id>/files", methods=["POST"])
+def admin_add_exam_file(exam_id: int):
+    if not is_admin_logged_in():
+        return redirect(url_for("admin"))
+    db = get_db()
+    if not db.execute("SELECT id FROM exams WHERE id = ?", (exam_id,)).fetchone():
+        abort(404)
+
+    title = (request.form.get("title") or "").strip()
+    file_type = (request.form.get("file_type") or "question").strip()
+    description = (request.form.get("description") or "").strip()
+    duration_minutes = int(request.form.get("duration_minutes") or 0)
+    q_from_raw = (request.form.get("question_from") or "").strip()
+    q_to_raw = (request.form.get("question_to") or "").strip()
+    question_from = int(q_from_raw) if q_from_raw.isdigit() else None
+    question_to = int(q_to_raw) if q_to_raw.isdigit() else None
+    access_at = (request.form.get("access_at") or "").strip()
+    is_active = 1 if request.form.get("is_active", "1") else 0
+
+    upload = request.files.get("file")
+    if not title or not upload or not upload.filename:
+        return redirect(url_for("edit_exam", exam_id=exam_id, tab="files", err="file"))
+
+    next_order = db.execute(
+        "SELECT COALESCE(MAX(sort_order), 0) + 1 AS n FROM exam_files WHERE exam_id = ?",
+        (exam_id,),
+    ).fetchone()["n"]
+
+    cur = db.execute(
+        """
+        INSERT INTO exam_files (
+            exam_id, title, file_type, description, file_path,
+            duration_minutes, question_from, question_to, access_at, is_active, sort_order
+        ) VALUES (?, ?, ?, ?, '', ?, ?, ?, ?, ?, ?)
+        """,
+        (
+            exam_id, title, file_type, description,
+            duration_minutes, question_from, question_to, access_at, is_active, next_order,
+        ),
+    )
+    file_id = cur.lastrowid
+    rel_path = save_exam_list_file(upload, exam_id, file_id, file_type)
+    if not rel_path:
+        db.execute("DELETE FROM exam_files WHERE id = ?", (file_id,))
+        db.commit()
+        return redirect(url_for("edit_exam", exam_id=exam_id, tab="files", err="ext"))
+
+    db.execute("UPDATE exam_files SET file_path = ? WHERE id = ?", (rel_path, file_id))
+    db.commit()
+    return redirect(url_for("edit_exam", exam_id=exam_id, tab="files", saved=1))
+
+
+@app.route("/admin/exams/<int:exam_id>/files/<int:file_id>/edit", methods=["POST"])
+def admin_edit_exam_file(exam_id: int, file_id: int):
+    if not is_admin_logged_in():
+        return redirect(url_for("admin"))
+    db = get_db()
+    row = db.execute(
+        "SELECT * FROM exam_files WHERE id = ? AND exam_id = ?",
+        (file_id, exam_id),
+    ).fetchone()
+    if not row:
+        abort(404)
+
+    title = (request.form.get("title") or row["title"]).strip()
+    file_type = (request.form.get("file_type") or row["file_type"]).strip()
+    description = (request.form.get("description") or "").strip()
+    duration_minutes = int(request.form.get("duration_minutes") or 0)
+    q_from_raw = (request.form.get("question_from") or "").strip()
+    q_to_raw = (request.form.get("question_to") or "").strip()
+    question_from = int(q_from_raw) if q_from_raw.isdigit() else None
+    question_to = int(q_to_raw) if q_to_raw.isdigit() else None
+    access_at = (request.form.get("access_at") or "").strip()
+    is_active = 1 if request.form.get("is_active") else 0
+
+    new_rel = save_exam_list_file(request.files.get("file"), exam_id, file_id, file_type)
+    file_path = new_rel or row["file_path"]
+
+    db.execute(
+        """
+        UPDATE exam_files
+        SET title = ?, file_type = ?, description = ?, file_path = ?,
+            duration_minutes = ?, question_from = ?, question_to = ?,
+            access_at = ?, is_active = ?
+        WHERE id = ? AND exam_id = ?
+        """,
+        (
+            title, file_type, description, file_path,
+            duration_minutes, question_from, question_to,
+            access_at, is_active, file_id, exam_id,
+        ),
+    )
+    db.commit()
+    return redirect(url_for("edit_exam", exam_id=exam_id, tab="files", saved=1))
+
+
+@app.route("/admin/exams/<int:exam_id>/files/<int:file_id>/delete", methods=["POST"])
+def admin_delete_exam_file(exam_id: int, file_id: int):
+    if not is_admin_logged_in():
+        return redirect(url_for("admin"))
+    db = get_db()
+    row = db.execute(
+        "SELECT file_path FROM exam_files WHERE id = ? AND exam_id = ?",
+        (file_id, exam_id),
+    ).fetchone()
+    if row and row["file_path"]:
+        target = UPLOAD_ROOT / row["file_path"]
+        if target.exists():
+            try:
+                target.unlink()
+            except Exception:
+                pass
+    db.execute("DELETE FROM exam_files WHERE id = ? AND exam_id = ?", (file_id, exam_id))
+    db.commit()
+    return redirect(url_for("edit_exam", exam_id=exam_id, tab="files", saved=1))
 
 
 @app.route("/exams/<int:exam_id>", methods=["GET", "POST"])
@@ -846,10 +1023,15 @@ def exam_view(exam_id: int):
 
     key_map = parse_keys_dict(exam["bulk_keys"] or "")
     keys = [{"question_no": q, "correct_option": o} for q, o in sorted(key_map.items())]
+    exam_files = db.execute(
+        "SELECT * FROM exam_files WHERE exam_id = ? AND is_active = 1 ORDER BY sort_order ASC, id ASC",
+        (exam_id,),
+    ).fetchall()
 
     return render_template(
         "exam_view.html",
         exam=exam,
+        exam_files=exam_files,
         student=student,
         submission=submission,
         message=message,
