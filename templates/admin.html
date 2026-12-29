@@ -954,8 +954,9 @@
             }
           });
 
+          const targetAction = createForm.getAttribute("action") || ADMIN_REDIRECT_URL;
           try {
-            const res = await fetch(createForm.action, {
+            const res = await fetch(targetAction, {
               method: "POST",
               body: fd,
               redirect: "follow"
