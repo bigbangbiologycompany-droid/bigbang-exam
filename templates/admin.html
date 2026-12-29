@@ -930,7 +930,10 @@
       const submitBtn = document.getElementById("createExamSubmitBtn");
       if (createForm) {
         createForm.addEventListener("submit", async (e) => {
-          if (!stagedFiles.length) return;
+          if (!stagedFiles.length) {
+            if (submitBtn) submitBtn.disabled = true;
+            return;
+          }
           e.preventDefault();
           if (submitBtn) submitBtn.disabled = true;
 
@@ -965,8 +968,9 @@
               const targetUrl = res.url && res.url.includes("/admin") ? res.url : ADMIN_REDIRECT_URL;
               window.location.href = targetUrl;
             } else {
+              const errText = await res.text().catch(() => "");
               if (submitBtn) submitBtn.disabled = false;
-              alert(`خطا در ثبت آزمون (کد ${res.status}).`);
+              alert(`خطا در ثبت آزمون (کد ${res.status}). ${errText.slice(0, 120)}`);
             }
           } catch (_) {
             if (submitBtn) submitBtn.disabled = false;
