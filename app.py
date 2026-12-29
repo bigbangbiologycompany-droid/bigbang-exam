@@ -5,6 +5,7 @@ import re
 import sqlite3
 from datetime import timedelta
 from pathlib import Path
+
 from flask import (
     Flask,
     Response,
@@ -45,7 +46,7 @@ DB_PATH = resolve_db_path()
 DATA_DIR = DB_PATH.parent
 UPLOAD_ROOT = Path((os.environ.get("UPLOAD_ROOT") or str(DATA_DIR / "uploads")).strip())
 
-app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "bigbang-biology-dev-secret-key")
+app.config["SECRET_KEY"] = (os.environ.get("SECRET_KEY") or "bigbang-biology-dev-secret-key").strip()
 app.config["SESSION_COOKIE_NAME"] = "bigbang_session"
 app.config["SESSION_COOKIE_HTTPONLY"] = True
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
@@ -55,9 +56,10 @@ app.config["SESSION_COOKIE_SECURE"] = (
 app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(days=7)
 app.config["MAX_CONTENT_LENGTH"] = 25 * 1024 * 1024
 
-ADMIN_PHONE = os.environ.get("ADMIN_PHONE", "09000000000")
-ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "admin123")
-ADMIN_PASSWORD_HASH = generate_password_hash(ADMIN_PASSWORD)
+ADMIN_PHONE = (os.environ.get("ADMIN_PHONE") or "09000000000").strip()
+ADMIN_PASSWORD = (os.environ.get("ADMIN_PASSWORD") or "admin123").strip()
+ENV_ADMIN_PASSWORD_HASH = (os.environ.get("ADMIN_PASSWORD_HASH") or "").strip()
+ADMIN_PASSWORD_HASH = ENV_ADMIN_PASSWORD_HASH or generate_password_hash(ADMIN_PASSWORD)
 
 ALLOWED_EXAM_EXTS = {".pdf", ".zip"}
 
@@ -197,6 +199,9 @@ def init_db() -> None:
         pass
 
 
+init_db()
+
+
 def parse_keys_dict(bulk_keys: str) -> dict[int, int]:
     result: dict[int, int] = {}
     if not bulk_keys:
@@ -251,6 +256,17 @@ def is_admin_logged_in() -> bool:
     return bool(session.get("is_admin"))
 
 
+def verify_admin_credentials(phone_raw: str, password_raw: str) -> bool:
+    phone = normalize_phone(phone_raw)
+    expected_phone = normalize_phone(ADMIN_PHONE)
+    password = (password_raw or "").strip()
+    if not phone or not expected_phone or phone != expected_phone or not password:
+        return False
+    if ENV_ADMIN_PASSWORD_HASH:
+        return check_password_hash(ENV_ADMIN_PASSWORD_HASH, password)
+    return check_password_hash(ADMIN_PASSWORD_HASH, password)
+
+
 def current_student(db: sqlite3.Connection):
     phone = session.get("student_phone")
     if not phone:
@@ -261,6 +277,13 @@ def current_student(db: sqlite3.Connection):
 @app.route("/favicon.ico")
 def favicon():
     return ("", 204)
+
+
+@app.route("/uploads/<path:filename>")
+def uploaded_file(filename: str):
+    if not is_admin_logged_in() and not session.get("student_phone"):
+        abort(403)
+    return send_from_directory(str(UPLOAD_ROOT), filename, as_attachment=False)
 
 
 @app.route("/")
@@ -321,7 +344,9 @@ def student_panel():
                     session["student_phone"] = phone
                     return redirect(url_for("student_panel"))
 
-                if existing["password_hash"] and (not password or not check_password_hash(existing["password_hash"], password)):
+                if existing["password_hash"] and (
+                    not password or not check_password_hash(existing["password_hash"], password)
+                ):
                     error = "رمز عبور اشتباه است."
                 else:
                     if full_name and not existing["full_name"]:
@@ -357,7 +382,10 @@ def student_panel():
         sub = submissions_map.get(e["id"])
         is_enrolled = (e["id"] in enrolled_ids) or (not e["registered_only"]) or is_admin_logged_in()
 
-        all_subs = db.execute("SELECT phone, score FROM submissions WHERE exam_id = ? ORDER BY score DESC", (e["id"],)).fetchall()
+        all_subs = db.execute(
+            "SELECT phone, score FROM submissions WHERE exam_id = ? ORDER BY score DESC",
+            (e["id"],),
+        ).fetchall()
         participants_count = len(all_subs)
         coef = e["taraaz_coef"] or 1000
         base = e["taraaz_base"] or 5000
@@ -425,7 +453,10 @@ def panel_enroll_exam(exam_id: int):
         return redirect(url_for("student_panel"))
     exam = db.execute("SELECT id FROM exams WHERE id = ?", (exam_id,)).fetchone()
     if exam:
-        db.execute("INSERT OR IGNORE INTO enrollments (exam_id, phone) VALUES (?, ?)", (exam_id, student["phone"]))
+        db.execute(
+            "INSERT OR IGNORE INTO enrollments (exam_id, phone) VALUES (?, ?)",
+            (exam_id, student["phone"]),
+        )
         db.commit()
     return redirect(url_for("student_panel"))
 
@@ -441,9 +472,9 @@ def admin():
 
     if not is_admin_logged_in():
         if request.method == "POST":
-            phone = normalize_phone(request.form.get("phone", ""))
-            password = (request.form.get("password") or "").strip()
-            if phone == normalize_phone(ADMIN_PHONE) and check_password_hash(ADMIN_PASSWORD_HASH, password):
+            phone_raw = request.form.get("phone") or request.form.get("mobile") or ""
+            password_raw = request.form.get("password") or request.form.get("pass") or ""
+            if verify_admin_credentials(phone_raw, password_raw):
                 session.permanent = True
                 session["is_admin"] = True
                 return redirect(url_for("admin"))
@@ -512,7 +543,8 @@ def admin():
             a_path = save_exam_upload(request.files.get("answer_key_file"), exam_id, "answers")
             if q_path or a_path:
                 db.execute(
-                    "UPDATE exams SET question_file = COALESCE(NULLIF(?, ''), question_file), answer_key_file = COALESCE(NULLIF(?, ''), answer_key_file) WHERE id = ?",
+                    "UPDATE exams SET question_file = COALESCE(NULLIF(?, ''), question_file), "
+                    "answer_key_file = COALESCE(NULLIF(?, ''), answer_key_file) WHERE id = ?",
                     (q_path, a_path, exam_id),
                 )
             db.commit()
@@ -794,29 +826,26 @@ def exam_view(exam_id: int):
             (exam_id, student["phone"]),
         ).fetchone()
 
-    all_subs = db.execute("SELECT phone, score FROM submissions WHERE exam_id = ? ORDER BY score DESC", (exam_id,)).fetchall()
+    all_subs = db.execute(
+        "SELECT phone, score FROM submissions WHERE exam_id = ? ORDER BY score DESC",
+        (exam_id,),
+    ).fetchall()
     participants_count = len(all_subs)
     coef = exam["taraaz_coef"] or 1000
     base = exam["taraaz_base"] or 5000
     highest_taraaz = round(base + coef * (all_subs[0]["score"] / 100.0)) if all_subs else None
 
-    user_report = None
+    student_score = round(float(submission["score"]), 2) if submission else None
+    student_taraaz = round(base + coef * (student_score / 100.0)) if student_score is not None else None
+    student_rank = None
     if submission and student:
-        rank = next((i for i, r in enumerate(all_subs, start=1) if r["phone"] == student["phone"]), None)
-        user_report = {
-            "taraaz": round(base + coef * (float(submission["score"]) / 100.0)),
-            "rank": rank,
-        }
+        for idx, row in enumerate(all_subs, start=1):
+            if row["phone"] == student["phone"]:
+                student_rank = idx
+                break
 
-    is_enrolled = False
-    if student:
-        is_enrolled = db.execute(
-            "SELECT 1 FROM enrollments WHERE exam_id = ? AND phone = ?",
-            (exam_id, student["phone"]),
-        ).fetchone() is not None
-
-    can_view_questions = bool(is_admin_logged_in() or not exam["registered_only"] or is_enrolled)
-    answer_ready = bool(exam["show_answer_after"] and (submission is not None or is_admin_logged_in()))
+    key_map = parse_keys_dict(exam["bulk_keys"] or "")
+    keys = [{"question_no": q, "correct_option": o} for q, o in sorted(key_map.items())]
 
     return render_template(
         "exam_view.html",
@@ -826,25 +855,16 @@ def exam_view(exam_id: int):
         message=message,
         error=error,
         grade_stats=grade_stats,
-        user_report=user_report,
         participants_count=participants_count,
         highest_taraaz=highest_taraaz,
-        can_view_questions=can_view_questions,
-        answer_ready=answer_ready,
-        is_ended=False,
+        student_score=student_score,
+        student_taraaz=student_taraaz,
+        student_rank=student_rank,
+        keys=keys,
         is_admin=is_admin_logged_in(),
     )
 
 
-@app.route("/uploads/<path:rel_path>")
-def uploaded_file(rel_path: str):
-    if not is_admin_logged_in() and not current_student(get_db()):
-        abort(403)
-    return send_from_directory(str(UPLOAD_ROOT), rel_path, as_attachment=False)
-
-
-init_db()
-
 if __name__ == "__main__":
-    port = int(os.environ.get("PORT", 5000))
-    app.run(host="0.0.0.0", port=port, debug=False)
+    port = int(os.environ.get("PORT", "8080"))
+    app.run(host="0.0.0.0", port=port)
