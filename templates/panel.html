@@ -9,252 +9,52 @@
   <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-base: #f6f5ff;
-      --surface: #ffffff;
-      --surface-soft: #f9f8ff;
-      --ink: #17152b;
-      --muted: #646182;
-      --border: #e2def8;
-      --primary: #6d28d9;
-      --primary-2: #4f46e5;
-      --success: #059669;
-      --warning: #d97706;
-      --danger: #dc2626;
+      --bg-base: #f6f5ff; --surface: #ffffff; --surface-soft: #f9f8ff; --ink: #17152b;
+      --muted: #646182; --border: #e2def8; --primary: #6d28d9; --primary-2: #4f46e5;
+      --success: #059669; --warning: #d97706; --danger: #dc2626;
       --shadow: 0 12px 30px rgba(49, 27, 146, 0.08);
     }
-
-    * { box-sizing: border-box; }
-
+    *, *::before, *::after { box-sizing: border-box; }
     body {
-      margin: 0;
-      min-height: 100vh;
-      font-family: "Vazirmatn", Tahoma, sans-serif;
-      color: var(--ink);
-      background:
-        radial-gradient(circle at 10% 6%, rgba(124, 58, 237, 0.13), transparent 40%),
-        radial-gradient(circle at 90% 14%, rgba(16, 185, 129, 0.08), transparent 36%),
-        var(--bg-base);
+      margin: 0; min-height: 100vh; font-family: "Vazirmatn", Tahoma, sans-serif; color: var(--ink);
+      background: radial-gradient(circle at 10% 6%, rgba(124, 58, 237, 0.13), transparent 40%), var(--bg-base);
       padding: 24px 16px 64px;
     }
-
     .container { max-width: 1120px; margin: 0 auto; }
-
-    .topbar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      padding: 16px 22px;
-      border-radius: 22px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      box-shadow: var(--shadow);
-      margin-bottom: 18px;
+    .topbar, .stat-card, .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 22px; box-shadow: var(--shadow);
     }
-
+    .topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; padding: 16px 22px; margin-bottom: 18px; }
     .brand { display: flex; align-items: center; gap: 12px; }
-
-    .bang-logo {
-      width: 52px;
-      height: 52px;
-      border-radius: 17px;
-      display: grid;
-      place-items: center;
-      background: radial-gradient(circle at 35% 30%, #4c1d95, #180b36 72%, #090516);
-      border: 1.5px solid #c4b5fd;
-      box-shadow: 0 8px 20px rgba(109, 40, 217, 0.22);
-      flex-shrink: 0;
-      overflow: hidden;
-    }
-
     .brand-title { margin: 0; font-size: 1.18rem; font-weight: 800; color: #2e1065; }
-
-    .brand-meta {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-      margin-top: 4px;
-      font-size: 0.84rem;
-      color: var(--muted);
-    }
-
-    .tg-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 2px 10px;
-      border-radius: 999px;
-      font-size: 0.82rem;
-      font-weight: 700;
-      text-decoration: none;
-      color: #4c1d95;
-      background: #f3e8ff;
-      border: 1px solid #d8b4fe;
-    }
-
-    .tg-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #10b981;
-    }
-
+    .brand-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 4px; font-size: 0.84rem; color: var(--muted); }
     .actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-
     .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 10px 16px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--surface-soft);
-      color: var(--ink);
-      text-decoration: none;
-      font-family: inherit;
-      font-size: 0.88rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: transform 0.15s ease, border-color 0.15s ease;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 16px;
+      border-radius: 12px; border: 1px solid var(--border); background: var(--surface-soft); color: var(--ink);
+      text-decoration: none; font-family: inherit; font-size: 0.88rem; font-weight: 700; cursor: pointer;
     }
-
-    .btn:hover { transform: translateY(-1px); border-color: #c4b5fd; }
-
-    .btn-primary {
-      border: none;
-      color: #fff;
-      background: linear-gradient(135deg, var(--primary), var(--primary-2));
-      box-shadow: 0 8px 20px rgba(109, 40, 217, 0.2);
-    }
-
+    .btn-primary { border: none; color: #fff; background: linear-gradient(135deg, var(--primary), var(--primary-2)); }
     .btn-danger { color: var(--danger); background: #fef2f2; border-color: #fecaca; }
-
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 14px;
-      margin-bottom: 18px;
-    }
-
-    .stat-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 16px 18px;
-      box-shadow: var(--shadow);
-    }
-
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .stat-card { padding: 16px 18px; }
     .stat-label { font-size: 0.82rem; color: var(--muted); font-weight: 700; }
     .stat-value { margin-top: 6px; font-size: 1.2rem; font-weight: 800; color: #2e1065; }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 22px;
-      box-shadow: var(--shadow);
-      padding: 22px;
-      margin-bottom: 18px;
-    }
-
-    .card-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 14px;
-      padding-bottom: 12px;
-      border-bottom: 1px dashed var(--border);
-    }
-
-    .card-title {
-      margin: 0;
-      font-size: 1.05rem;
-      font-weight: 800;
-      color: #2e1065;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .step-num {
-      width: 26px;
-      height: 26px;
-      border-radius: 9px;
-      display: inline-grid;
-      place-items: center;
-      font-size: 0.82rem;
-      font-weight: 800;
-      color: #fff;
-      background: linear-gradient(135deg, var(--primary), var(--primary-2));
-    }
-
-    .card-tag {
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: #065f46;
-      background: #ecfdf5;
-      border: 1px solid #a7f3d0;
-      padding: 4px 10px;
-      border-radius: 999px;
-    }
-
-    .exams-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-      gap: 14px;
-    }
-
-    .exam-box {
-      padding: 16px;
-      border-radius: 16px;
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .exam-head {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .exam-title { margin: 0; font-size: 1rem; font-weight: 800; color: var(--ink); }
-
-    .badge {
-      padding: 3px 10px;
-      border-radius: 999px;
-      font-size: 0.76rem;
-      font-weight: 700;
-      white-space: nowrap;
-    }
-
+    .card { padding: 22px; margin-bottom: 18px; }
+    .card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px dashed var(--border); }
+    .card-title { margin: 0; font-size: 1.05rem; font-weight: 800; color: #2e1065; }
+    .card-tag { font-size: 0.78rem; font-weight: 700; color: #065f46; background: #ecfdf5; border: 1px solid #a7f3d0; padding: 4px 10px; border-radius: 999px; }
+    .exams-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+    .exam-box { padding: 16px; border-radius: 16px; background: var(--surface-soft); border: 1px solid var(--border); display: flex; flex-direction: column; gap: 10px; }
+    .exam-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .exam-title { margin: 0; font-size: 1rem; font-weight: 800; }
+    .badge { padding: 3px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 700; }
     .badge-active { background: #ecfdf5; color: var(--success); border: 1px solid #a7f3d0; }
-    .badge-upcoming { background: #fffbeb; color: var(--warning); border: 1px solid #fde68a; }
     .badge-ended { background: #f3f1ff; color: var(--primary); border: 1px solid #ddd6fe; }
-    .badge-absent { background: #fef2f2; color: var(--danger); border: 1px solid #fecaca; }
-
     .exam-meta { font-size: 0.83rem; color: var(--muted); line-height: 1.75; }
-
-    .metrics {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      padding: 10px;
-      border-radius: 12px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      text-align: center;
-    }
-
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 10px; border-radius: 12px; background: var(--surface); border: 1px solid var(--border); text-align: center; }
     .metric-k { font-size: 0.75rem; color: var(--muted); }
     .metric-v { font-size: 0.95rem; font-weight: 800; color: #2e1065; margin-top: 2px; }
-
     .empty { margin: 0; color: var(--muted); font-size: 0.92rem; }
   </style>
 </head>
@@ -262,192 +62,86 @@
   <div class="container">
     <div class="topbar">
       <div class="brand">
-        <div class="bang-logo" aria-label="طرح بیگ بنگ">
-          <svg viewBox="0 0 64 64" width="44" height="44" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <radialGradient id="bangCore" cx="50%" cy="50%" r="55%">
-                <stop offset="0%" stop-color="#ffffff" />
-                <stop offset="35%" stop-color="#c4b5fd" />
-                <stop offset="70%" stop-color="#7c3aed" />
-                <stop offset="100%" stop-color="#31105f" stop-opacity="0" />
-              </radialGradient>
-            </defs>
-            <circle cx="32" cy="32" r="24" fill="url(#bangCore)" />
-            <ellipse cx="32" cy="32" rx="23" ry="8.5" transform="rotate(-28 32 32)" fill="none" stroke="#a78bfa" stroke-width="1.6" stroke-dasharray="4 3" />
-            <ellipse cx="32" cy="32" rx="23" ry="8.5" transform="rotate(32 32 32)" fill="none" stroke="#34d399" stroke-width="1.4" stroke-dasharray="2.5 3.5" />
-            <path d="M32 10 L35 28 L52 32 L35 36 L32 54 L29 36 L12 32 L29 28 Z" fill="#f5f3ff" opacity="0.92" />
-            <circle cx="32" cy="32" r="4.5" fill="#10b981" />
-            <circle cx="17" cy="18" r="1.5" fill="#e9d5ff" />
-            <circle cx="48" cy="20" r="1.4" fill="#6ee7b7" />
-            <circle cx="46" cy="46" r="1.6" fill="#c4b5fd" />
-          </svg>
-        </div>
         <div>
           <h1 class="brand-title">پنل دانش‌آموز | بیگ بنگ زیست</h1>
           <div class="brand-meta">
             <span>{{ (student['full_name'] if student and student['full_name']) or 'دانش‌آموز' }}</span>
             <span>•</span>
             <span dir="ltr">{{ phone_label }}</span>
-            <a href="https://t.me/BigbangBiology" target="_blank" rel="noopener noreferrer" class="tg-link" dir="ltr">
-              <span class="tg-dot"></span>
-              <span>t.me/BigbangBiology</span>
-            </a>
           </div>
         </div>
       </div>
-
       <div class="actions">
-        <a class="btn" href="{{ url_for('index') }}">صفحه اصلی</a>
+        {% if is_admin %}<a class="btn" href="{{ url_for('admin') }}">پنل ادمین</a>{% endif %}
         <a class="btn btn-danger" href="{{ url_for('student_logout') }}">خروج</a>
       </div>
     </div>
 
     <div class="stats-grid">
-      <div class="stat-card">
-        <div class="stat-label">پایه / رشته</div>
-        <div class="stat-value">{{ (student['grade_track'] if student and student['grade_track']) or 'ثبت نشده' }}</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">آزمون‌های فعال و پیش‌رو</div>
-        <div class="stat-value">{{ active_exams|length }}</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">کارنامه‌های ثبت‌شده</div>
-        <div class="stat-value">{{ ended_exams|length }}</div>
-      </div>
+      <div class="stat-card"><div class="stat-label">پایه / رشته</div><div class="stat-value">{{ (student['grade_track'] if student and student['grade_track']) or 'ثبت نشده' }}</div></div>
+      <div class="stat-card"><div class="stat-label">آزمون‌های فعال</div><div class="stat-value">{{ active_exams|length }}</div></div>
+      <div class="stat-card"><div class="stat-label">کارنامه‌های ثبت‌شده</div><div class="stat-value">{{ ended_exams|length }}</div></div>
     </div>
 
-    <!-- ۱. آزمون‌های فعال و در حال برگزاری -->
     <section class="card">
-      <div class="card-head">
-        <h2 class="card-title"><span class="step-num">۱</span>آزمون‌های فعال و در حال برگزاری</h2>
-        <span class="card-tag">{{ active_exams|length }} آزمون</span>
-      </div>
+      <div class="card-head"><h2 class="card-title">۱. آزمون‌های فعال</h2><span class="card-tag">{{ active_exams|length }} آزمون</span></div>
       {% if active_exams %}
         <div class="exams-grid">
           {% for item in active_exams %}
             {% set e = item.exam %}
             <div class="exam-box">
-              <div class="exam-head">
-                <h3 class="exam-title">{{ e['title'] }}</h3>
-                {% if item.phase == 'active' %}
-                  <span class="badge badge-active">در حال برگزاری</span>
-                {% else %}
-                  <span class="badge badge-upcoming">پیش‌رو</span>
-                {% endif %}
-              </div>
-              <div class="exam-meta">
-                <div>شروع: {{ e['start_at'] or 'نامحدود' }}</div>
-                <div>پایان: {{ e['end_at'] or 'نامحدود' }}</div>
-                <div>وضعیت پاسخنامه: {{ 'ثبت شده' if item.submitted else 'در انتظار ارسال' }}</div>
-              </div>
+              <div class="exam-head"><h3 class="exam-title">{{ e['title'] }}</h3><span class="badge badge-active">فعال</span></div>
+              <div class="exam-meta">شروع: {{ e['start_at'] or 'نامحدود' }} | پایان: {{ e['end_at'] or 'نامحدود' }}</div>
               <div class="actions">
                 <a class="btn btn-primary" href="{{ url_for('exam_view', exam_id=e['id']) }}">ورود به آزمون</a>
-                {% if item.can_download_q %}
-                  <a class="btn" href="{{ url_for('uploaded_file', exam_id=e['id'], filename=e['question_file']) }}" target="_blank">دفترچه سوالات</a>
-                {% endif %}
+                {% if e['question_file'] %}<a class="btn" href="{{ url_for('uploaded_file', rel_path=e['question_file']) }}" target="_blank" rel="noopener noreferrer">دفترچه</a>{% endif %}
               </div>
             </div>
           {% endfor %}
         </div>
-      {% else %}
-        <p class="empty">در حال حاضر آزمون فعالی برای شما ثبت نشده است.</p>
-      {% endif %}
+      {% else %}<p class="empty">آزمون فعالی برای شما ثبت نشده است.</p>{% endif %}
     </section>
 
-    <!-- ۲. آزمون‌های پایان یافته و کارنامه -->
     <section class="card">
-      <div class="card-head">
-        <h2 class="card-title"><span class="step-num">۲</span>آزمون‌های پایان یافته و کارنامه</h2>
-        <span class="card-tag">{{ ended_exams|length }} کارنامه</span>
-      </div>
+      <div class="card-head"><h2 class="card-title">۲. کارنامه‌ها</h2><span class="card-tag">{{ ended_exams|length }} کارنامه</span></div>
       {% if ended_exams %}
         <div class="exams-grid">
           {% for item in ended_exams %}
             {% set e = item.exam %}
             <div class="exam-box">
-              <div class="exam-head">
-                <h3 class="exam-title">{{ e['title'] }}</h3>
-                {% if item.is_absent %}
-                  <span class="badge badge-absent">غایب</span>
-                {% else %}
-                  <span class="badge badge-ended">پایان‌یافته</span>
-                {% endif %}
-              </div>
-
+              <div class="exam-head"><h3 class="exam-title">{{ e['title'] }}</h3><span class="badge badge-ended">ثبت‌شده</span></div>
               <div class="metrics">
-                <div>
-                  <div class="metric-k">تراز</div>
-                  <div class="metric-v">{{ item.taraaz if item.taraaz is not none else '-' }}</div>
-                </div>
-                <div>
-                  <div class="metric-k">رتبه</div>
-                  <div class="metric-v">{{ item.rank if item.rank is not none else '-' }}</div>
-                </div>
-                <div>
-                  <div class="metric-k">نمره</div>
-                  <div class="metric-v">{{ item.score if item.score is not none else '-' }}</div>
-                </div>
+                <div><div class="metric-k">تراز</div><div class="metric-v">{{ item.taraaz if item.taraaz is not none else '-' }}</div></div>
+                <div><div class="metric-k">رتبه</div><div class="metric-v">{{ item.rank if item.rank is not none else '-' }}</div></div>
+                <div><div class="metric-k">نمره</div><div class="metric-v">{{ item.score if item.score is not none else '-' }}</div></div>
               </div>
-
-              <div class="exam-meta">
-                {% if e['show_participants_count'] %}
-                  <div>شرکت‌کنندگان: {{ item.participants_count }}</div>
-                {% endif %}
-                {% if e['show_highest_taraaz'] and item.highest_taraaz is not none %}
-                  <div>بالاترین تراز: {{ item.highest_taraaz }}</div>
-                {% endif %}
-              </div>
-
               <div class="actions">
-                <a class="btn" href="{{ url_for('exam_view', exam_id=e['id']) }}">جزئیات کارنامه</a>
-                {% if item.can_download_q %}
-                  <a class="btn" href="{{ url_for('uploaded_file', exam_id=e['id'], filename=e['question_file']) }}" target="_blank">سوالات</a>
-                {% endif %}
-                {% if item.can_download_a %}
-                  <a class="btn btn-primary" href="{{ url_for('uploaded_file', exam_id=e['id'], filename=e['answer_key_file']) }}" target="_blank">پاسخنامه</a>
-                {% endif %}
+                <a class="btn" href="{{ url_for('exam_view', exam_id=e['id']) }}">جزئیات</a>
+                {% if e['answer_key_file'] %}<a class="btn btn-primary" href="{{ url_for('uploaded_file', rel_path=e['answer_key_file']) }}" target="_blank" rel="noopener noreferrer">پاسخنامه</a>{% endif %}
               </div>
             </div>
           {% endfor %}
         </div>
-      {% else %}
-        <p class="empty">هنوز کارنامه‌ای برای شما ثبت نشده است.</p>
-      {% endif %}
+      {% else %}<p class="empty">هنوز کارنامه‌ای ثبت نشده است.</p>{% endif %}
     </section>
 
-    <!-- ۳. سایر آزمون‌های قابل ثبت‌نام -->
     <section class="card">
-      <div class="card-head">
-        <h2 class="card-title"><span class="step-num">۳</span>سایر آزمون‌های قابل ثبت‌نام</h2>
-        <span class="card-tag">{{ catalog_exams|length }} مورد</span>
-      </div>
+      <div class="card-head"><h2 class="card-title">۳. سایر آزمون‌ها</h2><span class="card-tag">{{ catalog_exams|length }} مورد</span></div>
       {% if catalog_exams %}
         <div class="exams-grid">
           {% for item in catalog_exams %}
             {% set e = item.exam %}
             <div class="exam-box">
-              <div class="exam-head">
-                <h3 class="exam-title">{{ e['title'] }}</h3>
-                <span class="badge badge-ended">{{ 'رایگان' if (e['price'] or 0) == 0 else (e['price'] ~ ' تومان') }}</span>
-              </div>
-              <div class="exam-meta">
-                <div>شروع: {{ e['start_at'] or 'نامحدود' }}</div>
-                <div>پایان: {{ e['end_at'] or 'نامحدود' }}</div>
-              </div>
-              {% if not e['registered_only'] or (e['price'] or 0) == 0 %}
-                <form method="post" action="{{ url_for('panel_enroll_exam', exam_id=e['id']) }}">
+              <div class="exam-head"><h3 class="exam-title">{{ e['title'] }}</h3><span class="badge badge-ended">{{ 'رایگان' if (e['price'] or 0) == 0 else (e['price'] ~ ' تومان') }}</span></div>
+              {% if student and (not e['registered_only'] or (e['price'] or 0) == 0) %}
+                <form method="post" action="{{ url_for('panel_enroll_exam', exam_id=e['id']) }}" style="margin:0;">
                   <button type="submit" class="btn btn-primary" style="width:100%;">ثبت‌نام در آزمون</button>
                 </form>
-              {% else %}
-                <span class="empty">نیازمند دعوت ادمین</span>
-              {% endif %}
+              {% else %}<a class="btn" href="{{ url_for('exam_view', exam_id=e['id']) }}">مشاهده</a>{% endif %}
             </div>
           {% endfor %}
         </div>
-      {% else %}
-        <p class="empty">آزمون جدیدی برای ثبت‌نام آزاد باقی نمانده است.</p>
-      {% endif %}
+      {% else %}<p class="empty">آزمون دیگری موجود نیست.</p>{% endif %}
     </section>
   </div>
 </body>
