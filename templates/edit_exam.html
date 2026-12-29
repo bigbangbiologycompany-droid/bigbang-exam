@@ -26,7 +26,7 @@
       --shadow: 0 12px 32px rgba(49, 27, 146, 0.08);
     }
 
-    * { box-sizing: border-box; }
+    *, *::before, *::after { box-sizing: border-box; }
 
     body {
       margin: 0;
@@ -127,12 +127,13 @@
   </style>
 </head>
 <body>
+  {% set key_rows = keys | default([]) %}
   <div class="container">
     <header class="topbar">
       <h1>ویرایش آزمون #{{ exam.id }} — {{ exam.title }}</h1>
       <div style="display:flex; gap:10px; flex-wrap:wrap;">
-        <a href="/exam/{{ exam.id }}">مشاهده آزمون</a>
-        <a href="/admin">بازگشت به پنل ادمین</a>
+        <a href="{{ url_for('exam_view', exam_id=exam.id) }}">مشاهده آزمون</a>
+        <a href="{{ url_for('admin') }}">بازگشت به پنل ادمین</a>
       </div>
     </header>
 
@@ -152,7 +153,7 @@
               <strong>دفترچه سوال</strong>
               <div class="muted">{{ exam.question_file }}</div>
             </div>
-            <a href="/uploads/{{ exam.id }}/{{ exam.question_file }}" target="_blank" style="color:var(--primary); font-weight:700; text-decoration:none;">مشاهده فایل</a>
+            <a href="{{ url_for('uploaded_file', rel_path=exam.question_file) }}" target="_blank" rel="noopener noreferrer" style="color:var(--primary); font-weight:700; text-decoration:none;">مشاهده فایل</a>
           </div>
         {% endif %}
 
@@ -162,7 +163,7 @@
               <strong>پاسخنامه تشریحی / کلید</strong>
               <div class="muted">{{ exam.answer_key_file }}</div>
             </div>
-            <a href="/uploads/{{ exam.id }}/{{ exam.answer_key_file }}" target="_blank" style="color:var(--primary); font-weight:700; text-decoration:none;">مشاهده فایل</a>
+            <a href="{{ url_for('uploaded_file', rel_path=exam.answer_key_file) }}" target="_blank" rel="noopener noreferrer" style="color:var(--primary); font-weight:700; text-decoration:none;">مشاهده فایل</a>
           </div>
         {% endif %}
 
@@ -176,8 +177,8 @@
       </div>
 
       <div class="wizard-footer">
-        <button type="button" class="btn-prev" onclick="location.href='/admin'">← مرحله قبل</button>
-        <a class="btn-cancel" href="/admin">انصراف</a>
+        <button type="button" class="btn-prev" onclick="location.href='{{ url_for('admin') }}'">← مرحله قبل</button>
+        <a class="btn-cancel" href="{{ url_for('admin') }}">انصراف</a>
         <button type="button" class="btn-next" onclick="goStep(2)">مرحله بعد ←</button>
       </div>
     </section>
@@ -216,14 +217,14 @@
         </div>
 
         <div class="grid-2" style="margin-bottom:18px;">
-          <label>هزینه (تومان): <input class="box-input" type="number" name="price" value="{{ exam.price }}"></label>
+          <label>هزینه (تومان): <input class="box-input" type="number" name="price" value="{{ exam.price or 0 }}"></label>
           <label>فایل پاسخنامه (PDF / ZIP): <input class="box-input" type="file" name="answer_key_file" accept=".pdf,.zip"></label>
           <label>شروع: <input class="box-input" type="text" name="start_at" value="{{ exam.start_at or '' }}" placeholder="1405/10/04 08:00"></label>
           <label>پایان: <input class="box-input" type="text" name="end_at" value="{{ exam.end_at or '' }}" placeholder="1405/10/04 12:00"></label>
           <label>زمان انتشار پاسخنامه: <input class="box-input" type="text" name="answer_release_at" value="{{ exam.answer_release_at or '' }}" placeholder="1405/10/04 13:00"></label>
-          <label>ضریب نمره منفی: <input class="box-input" type="number" name="neg_ratio" value="{{ exam.neg_ratio }}"></label>
-          <label>ضریب تراز: <input class="box-input" type="number" name="taraaz_coef" value="{{ exam.taraaz_coef }}"></label>
-          <label>پایه تراز: <input class="box-input" type="number" name="taraaz_base" value="{{ exam.taraaz_base }}"></label>
+          <label>ضریب نمره منفی: <input class="box-input" type="number" name="neg_ratio" value="{{ exam.neg_ratio or 3 }}"></label>
+          <label>ضریب تراز: <input class="box-input" type="number" name="taraaz_coef" value="{{ exam.taraaz_coef or 1000 }}"></label>
+          <label>پایه تراز: <input class="box-input" type="number" name="taraaz_base" value="{{ exam.taraaz_base or 5000 }}"></label>
         </div>
 
         <div style="display:flex; gap:18px; flex-wrap:wrap; margin-bottom:14px; font-size:0.9rem;">
@@ -258,7 +259,7 @@
 
       <div class="toolbar-row">
         <span>تعداد</span>
-        <input id="qCountInput" class="mini-num" type="number" min="1" max="300" value="{{ keys|length if keys|length > 0 else 45 }}">
+        <input id="qCountInput" class="mini-num" type="number" min="1" max="300" value="{{ key_rows|length if key_rows|length > 0 else 45 }}">
         <span>سوال</span>
         <input id="optCountInput" class="mini-num" type="number" min="2" max="5" value="4">
         <span>گزینه‌ای</span>
@@ -275,14 +276,14 @@
 
       <div class="toolbar-row">
         <button type="button" class="btn-green" onclick="applyKeyString()">🔑 اعمال</button>
-        <input id="keyStringInput" class="key-input" type="text" placeholder="کلید پاسخ‌ها — به عنوان مثال ۱۲۴۲۱۳۴۲۱۱۴۳" value="{% for k in keys %}{{ k.correct_option }}{% endfor %}">
+        <input id="keyStringInput" class="key-input" type="text" placeholder="کلید پاسخ‌ها — به عنوان مثال ۱۲۴۲۱۳۴۲۱۱۴۳" value="{% for k in key_rows %}{{ k.correct_option }}{% endfor %}">
       </div>
 
       <div id="sheetGrid" class="sheet-grid-wrap"></div>
 
       <form method="post" onsubmit="syncBulkKeys()">
         <input type="hidden" name="action" value="save_keys">
-        <input type="hidden" name="bulk_keys" id="bulkKeysHidden">
+        <input type="hidden" name="bulk_keys" id="bulkKeysHidden" value="{{ exam.bulk_keys or '' }}">
         <div class="form-actions">
           <button class="btn-submit" type="submit">ثبت نهایی کلید و بازتصحیح</button>
         </div>
@@ -292,10 +293,12 @@
 
   <script>
     const initialKeys = {
-      {% for k in keys %}
+      {% for k in key_rows %}
         "{{ k.question_no }}": {{ k.correct_option }}{% if not loop.last %},{% endif %}
       {% endfor %}
     };
+
+    const rawBulkKeys = {{ (exam.bulk_keys or '') | tojson }};
 
     let state = {
       qCount: Math.max(45, Object.keys(initialKeys).length || 0),
@@ -305,9 +308,28 @@
       disabled: {}
     };
 
+    function parseBulkToMap(text) {
+      const map = {};
+      if (!text) return map;
+      const cleaned = String(text).replace(/[۰-۹]/g, d => "0123456789"["۰۱۲۳۴۵۶۷۸۹".indexOf(d)]);
+      for (const part of cleaned.split(/[\n,،]+/)) {
+        const [qRaw, oRaw] = part.split(":");
+        if (!qRaw || !oRaw) continue;
+        const q = parseInt(qRaw.trim(), 10);
+        const o = parseInt(oRaw.trim(), 10);
+        if (q >= 1 && o >= 1 && o <= 5) map[q] = o;
+      }
+      return map;
+    }
+
     function initState() {
+      const bulkMap = parseBulkToMap(rawBulkKeys);
+      const merged = Object.assign({}, bulkMap, initialKeys);
+      const maxQ = Math.max(45, ...Object.keys(merged).map(Number).filter(Boolean));
+      state.qCount = maxQ;
+      document.getElementById("qCountInput").value = state.qCount;
       for (let i = 1; i <= state.qCount; i++) {
-        state.answers[i] = initialKeys[String(i)] ? [initialKeys[String(i)]] : [];
+        state.answers[i] = merged[i] ? [merged[i]] : [];
         state.multi[i] = false;
         state.disabled[i] = false;
       }
