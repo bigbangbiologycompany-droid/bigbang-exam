@@ -927,7 +927,34 @@ def edit_exam(exam_id: int):
                 new_score, _ = compute_score(updated_exam, s["answers_text"] or "")
                 db.execute("UPDATE submissions SET score = ? WHERE id = ?", (new_score, s["id"]))
             db.commit()
-            return redirect(url_for("edit_exam", exam_id=exam_id, saved=1))
+            return redirect(url_for("edit_exam", exam_id=exam_id, tab="keys", saved=1))
+
+        if action == "save_invites":
+            clear_flag = request.form.get("clear_invited") == "1"
+            db.execute("DELETE FROM enrollments WHERE exam_id = ?", (exam_id,))
+            phones: set[str] = set()
+
+            if not clear_flag:
+                phones |= extract_phones_from_text(request.form.get("bulk_phones", ""))
+                invite_file = request.files.get("invite_file")
+                if invite_file and invite_file.filename:
+                    ext = Path(invite_file.filename).suffix.lower()
+                    if ext in {".csv", ".txt"}:
+                        raw = invite_file.stream.read().decode("utf-8-sig", errors="ignore")
+                        reader = csv.reader(io.StringIO(raw))
+                        for row in reader:
+                            phones |= extract_phones_from_text(" ".join(row))
+                for phone in phones:
+                    db.execute(
+                        "INSERT OR IGNORE INTO students (full_name, phone, grade_track, password_hash) VALUES ('', ?, '', '')",
+                        (phone,),
+                    )
+                    db.execute(
+                        "INSERT OR IGNORE INTO enrollments (exam_id, phone) VALUES (?, ?)",
+                        (exam_id, phone),
+                    )
+            db.commit()
+            return redirect(url_for("edit_exam", exam_id=exam_id, tab="invite", saved=1))
 
         title = (request.form.get("title") or exam["title"]).strip()
         price = _parse_int_default(request.form.get("price"), 0)
@@ -935,17 +962,27 @@ def edit_exam(exam_id: int):
         file_description = (request.form.get("file_description") or "").strip()
         start_at = (request.form.get("start_at") or "").strip()
         end_at = (request.form.get("end_at") or "").strip()
+        report_access_mode = (request.form.get("report_access_mode") or exam["report_access_mode"] or "scheduled").strip()
         answer_release_at = (request.form.get("answer_release_at") or "").strip()
         neg_ratio = _parse_int_default(request.form.get("neg_ratio"), 3)
+        top_ranks_count = _parse_int_default(request.form.get("top_ranks_count"), 100)
         taraaz_coef = _parse_int_default(request.form.get("taraaz_coef"), 1000)
         taraaz_base = _parse_int_default(request.form.get("taraaz_base"), 5000)
+        bulk_keys = (request.form.get("bulk_keys") if "bulk_keys" in request.form else exam["bulk_keys"]) or ""
+        bulk_keys = bulk_keys.strip()
 
         has_negative = 1 if request.form.get("has_negative") else 0
         registered_only = 1 if request.form.get("registered_only") else 0
+        same_grade_only = 1 if request.form.get("same_grade_only") else 0
         absent_access = 1 if request.form.get("absent_access") else 0
+        allow_edit_before_report = 1 if request.form.get("allow_edit_before_report") else 0
         show_answer_after = 1 if request.form.get("show_answer_after") else 0
+        in_person_exam = 1 if request.form.get("in_person_exam") else 0
+
         show_participants_count = 1 if request.form.get("show_participants_count") else 0
+        show_total_score = 1 if request.form.get("show_total_score") else 0
         show_highest_taraaz = 1 if request.form.get("show_highest_taraaz") else 0
+        show_top_ranks = 1 if request.form.get("show_top_ranks") else 0
         show_rank = 1 if request.form.get("show_rank") else 0
 
         q_path = "" if request.form.get("remove_question_file") else (
@@ -959,24 +996,31 @@ def edit_exam(exam_id: int):
             """
             UPDATE exams
             SET title = ?, price = ?, question_mode = ?, file_description = ?,
-                start_at = ?, end_at = ?, answer_release_at = ?,
-                neg_ratio = ?, taraaz_coef = ?, taraaz_base = ?,
-                has_negative = ?, registered_only = ?, absent_access = ?,
-                show_answer_after = ?, show_participants_count = ?,
-                show_highest_taraaz = ?, show_rank = ?,
-                question_file = ?, answer_key_file = ?
+                start_at = ?, end_at = ?, report_access_mode = ?, answer_release_at = ?,
+                neg_ratio = ?, top_ranks_count = ?, taraaz_coef = ?, taraaz_base = ?,
+                has_negative = ?, registered_only = ?, same_grade_only = ?, absent_access = ?,
+                allow_edit_before_report = ?, show_answer_after = ?, in_person_exam = ?,
+                show_participants_count = ?, show_total_score = ?, show_highest_taraaz = ?,
+                show_top_ranks = ?, show_rank = ?,
+                question_file = ?, answer_key_file = ?, bulk_keys = ?
             WHERE id = ?
             """,
             (
                 title, price, question_mode, file_description,
-                start_at, end_at, answer_release_at,
-                neg_ratio, taraaz_coef, taraaz_base,
-                has_negative, registered_only, absent_access,
-                show_answer_after, show_participants_count,
-                show_highest_taraaz, show_rank,
-                q_path, a_path, exam_id,
+                start_at, end_at, report_access_mode, answer_release_at,
+                neg_ratio, top_ranks_count, taraaz_coef, taraaz_base,
+                has_negative, registered_only, same_grade_only, absent_access,
+                allow_edit_before_report, show_answer_after, in_person_exam,
+                show_participants_count, show_total_score, show_highest_taraaz,
+                show_top_ranks, show_rank,
+                q_path, a_path, bulk_keys, exam_id,
             ),
         )
+        subs = db.execute("SELECT id, answers_text FROM submissions WHERE exam_id = ?", (exam_id,)).fetchall()
+        updated_exam = db.execute("SELECT * FROM exams WHERE id = ?", (exam_id,)).fetchone()
+        for s in subs:
+            new_score, _ = compute_score(updated_exam, s["answers_text"] or "")
+            db.execute("UPDATE submissions SET score = ? WHERE id = ?", (new_score, s["id"]))
         db.commit()
         return redirect(url_for("edit_exam", exam_id=exam_id, saved=1))
 
@@ -986,12 +1030,20 @@ def edit_exam(exam_id: int):
         "SELECT * FROM exam_files WHERE exam_id = ? ORDER BY sort_order ASC, id ASC",
         (exam_id,),
     ).fetchall()
+    invited_phones = [
+        r["phone"]
+        for r in db.execute(
+            "SELECT phone FROM enrollments WHERE exam_id = ? ORDER BY phone ASC",
+            (exam_id,),
+        ).fetchall()
+    ]
 
     return render_template(
         "edit_exam.html",
         exam=exam,
         keys=keys,
         exam_files=exam_files,
+        invited_phones=invited_phones,
         saved=saved,
         file_error=file_error,
     )
